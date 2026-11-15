@@ -2,7 +2,7 @@ import { apiFetch } from '../utils/apiFetch';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { trackEvent } from '../utils/analytics';
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://flowora-backend-only.pxxl.run';
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://flowora-backend-only.onrender.com';
 
 const authHeaders = (token) => ({
   'Content-Type': 'application/json',
