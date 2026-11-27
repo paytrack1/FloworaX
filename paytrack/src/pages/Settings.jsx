@@ -1,22 +1,12 @@
-﻿import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef } from 'react';
 import FAlert   from '../components/FAlert';
 import FSpinner from '../components/FSpinner';
 import ReferralCard from '../components/ReferralCard';
 import { useStore } from '../store/useStore';
 import { getTerminology } from '../utils/terminology';
-import { readSimpleMode, writeSimpleMode, SIMPLE_MODE_EVENT } from '../store/simpleMode';
+import { CHURCH_MODULES } from '../store/modules';
 import { Button, Card, Input, Badge, SectionHeader } from '../components/ui';
-import { Camera, ChevronRight, Users, DollarSign, Calendar, Ticket, Wallet, BarChart2, Receipt, Store, CreditCard, RefreshCw, Download, HelpCircle, Trash2, X } from 'lucide-react';
-
-const MODULE_OPTIONS = [
-  { key: 'customers', label: 'Customers', icon: Users, description: 'Manage your clients' },
-  { key: 'sales', label: 'Sales', icon: DollarSign, description: 'Record and track sales' },
-  { key: 'bookings', label: 'Bookings', icon: Calendar, description: 'Accept appointments online' },
-  { key: 'events', label: 'Events', icon: Ticket, description: 'Sell tickets and manage attendees' },
-  { key: 'finance', label: 'Finance', icon: Wallet, description: 'Track income and expenses' },
-  { key: 'reports', label: 'Reports', icon: BarChart2, description: 'See performance at a glance' },
-  { key: 'invoices', label: 'Invoices', icon: Receipt, description: 'Bill clients and get paid' },
-];
+import { Camera, ChevronRight, Store, CreditCard, RefreshCw, Download, HelpCircle, Trash2, X, Link2 } from 'lucide-react';
 
 const Settings = () => {
   const { logout, user, setProfileImage, sales, dashboard, plans, planError, fetchPlans, upgradePlan, updateBusinessProfile, clearSales } = useStore();
@@ -32,25 +22,17 @@ const Settings = () => {
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState('');
   const [clearSalesStatus, setClearSalesStatus] = useState('');
-  const [simpleMode, setSimpleMode] = useState(readSimpleMode());
-  useEffect(() => {
-    const handler = () => setSimpleMode(readSimpleMode());
-    window.addEventListener(SIMPLE_MODE_EVENT, handler);
-    return () => window.removeEventListener(SIMPLE_MODE_EVENT, handler);
-  }, []);
   const [profileForm, setProfileForm] = useState({
     businessName: user?.businessName || '',
-    businessType: user?.businessType || '',
     phone: user?.phone || '',
     address: user?.address || '',
     bankAccount: user?.bankAccount || '',
     currency: user?.currency || 'NGN',
     timezone: user?.timezone || 'Africa/Lagos',
   });
-  const [selectedModules, setSelectedModules] = useState(user?.modules || []);
-  const businessTypes = ['Consultant', 'Church', 'Clinic', 'School', 'Agency', 'Freelancer', 'Other'];
-  const terminology = getTerminology(user?.businessType);
+  const terminology = getTerminology();
   const fileInputRef = useRef(null);
+  const joinLink = `${window.location.origin}/join/${user?.slug || user?.id || user?._id || ''}`;
 
   const handleProfileFieldChange = (field, value) => {
     setProfileError('');
@@ -58,19 +40,33 @@ const Settings = () => {
   };
 
   const handleSaveProfile = async () => {
-    if (!profileForm.businessName.trim() || !profileForm.businessType) {
-      setProfileError('Business name and business type are required.');
+    if (!profileForm.businessName.trim()) {
+      setProfileError('Church name is required.');
       return;
     }
     setSavingProfile(true);
     try {
-      await updateBusinessProfile({ ...profileForm, modules: selectedModules });
+      await updateBusinessProfile({
+        ...profileForm,
+        businessType: 'church',
+        modules: CHURCH_MODULES,
+      });
       setShowEditProfile(false);
     } catch (err) {
       setProfileError(err.message || 'Failed to save changes.');
     } finally {
       setSavingProfile(false);
     }
+  };
+
+  const handleCopyJoinLink = async () => {
+    try {
+      await navigator.clipboard.writeText(joinLink);
+      setSyncMsg('Member join link copied. Share it so people can register themselves.');
+    } catch {
+      setSyncMsg(`Your member join link: ${joinLink}`);
+    }
+    setTimeout(() => setSyncMsg(''), 6000);
   };
 
   const handleImageUpload = (e) => {
@@ -84,14 +80,14 @@ const Settings = () => {
   const handleExportCSV = async () => {
     try {
       if (!sales || sales.length === 0) {
-        setExportStatus('No sales to export yet.');
+        setExportStatus('No giving records to export yet.');
         setTimeout(() => setExportStatus(''), 3000);
         return;
       }
-      const headers = ['ID', 'Item', 'Total', 'Payment', 'Status', 'Verified', 'Synced', 'Date'];
+      const headers = ['ID', 'Offering', 'Total', 'Payment', 'Status', 'Verified', 'Synced', 'Date'];
       const rows = sales.map((s) => [
         s.id,
-        s.itemName || 'General Sale',
+        s.itemName || 'General offering',
         s.total,
         s.paymentMethod,
         s.status,
@@ -104,10 +100,10 @@ const Settings = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `flowora-export-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `floworax-giving-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      setExportStatus(`Exported ${sales.length} sales successfully!`);
+      setExportStatus(`Exported ${sales.length} giving records successfully!`);
       setTimeout(() => setExportStatus(''), 3000);
     } catch {
       setExportStatus('Export failed. Try again.');
@@ -116,15 +112,15 @@ const Settings = () => {
 
   const handleClearSales = async () => {
     if (!sales?.length) {
-      setClearSalesStatus('No recorded sales found.');
+      setClearSalesStatus('No recorded offerings found.');
       return;
     }
-    if (!window.confirm(`Clear all ${sales.length} recorded sales? This removes the sale records and their revenue, profit, and transaction totals. This cannot be undone.`)) return;
+    if (!window.confirm(`Clear all ${sales.length} recorded offerings? This removes the giving records and their totals. This cannot be undone.`)) return;
     try {
       const result = await clearSales();
-      setClearSalesStatus(`${result.deletedCount || 0} sale records cleared. Revenue, profit, and transaction totals reset.`);
+      setClearSalesStatus(`${result.deletedCount || 0} giving records cleared. Offering totals reset.`);
     } catch (err) {
-      setClearSalesStatus(err.message || 'Failed to clear sales.');
+      setClearSalesStatus(err.message || 'Failed to clear giving records.');
     }
   };
 
@@ -170,11 +166,12 @@ const Settings = () => {
   const isPaidUser = ['paid', 'pro', 'business'].includes(user?.plan);
 
   const settingsOptions = [
-    { label: 'Store Profile',  sub: user?.businessName || 'My Store',   tone: 'brand',    icon: Store,       action: 'profile' },
-    { label: 'Subscription',   sub: `${planName} plan`,                 tone: 'warning',  icon: CreditCard,  action: 'plans' },
-    { label: 'Sync Settings',  sub: 'Auto-sync every 30 seconds',       tone: 'success',  icon: RefreshCw,   action: 'sync' },
-    { label: 'Export Data',    sub: 'Download all sales as CSV',        tone: 'info',     icon: Download,    action: 'export' },
-    { label: 'Help & Support', sub: 'floworax2@gmail.com',              tone: 'neutral',  icon: HelpCircle,  action: 'support' },
+    { label: 'Church Profile',      sub: user?.businessName || 'My Church',   tone: 'brand',    icon: Store,       action: 'profile' },
+    { label: 'Member join link',    sub: 'Share so members can register',     tone: 'info',     icon: Link2,       action: 'join' },
+    { label: 'Subscription',        sub: `${planName} plan`,                  tone: 'warning',  icon: CreditCard,  action: 'plans' },
+    { label: 'Sync Settings',       sub: 'Auto-sync every 30 seconds',        tone: 'success',  icon: RefreshCw,   action: 'sync' },
+    { label: 'Export giving data',  sub: 'Download all giving records as CSV', tone: 'info',    icon: Download,    action: 'export' },
+    { label: 'Help & Support',      sub: 'floworax2@gmail.com',               tone: 'neutral',  icon: HelpCircle,  action: 'support' },
   ];
 
   const OPTION_TONES = {
@@ -189,8 +186,9 @@ const Settings = () => {
     if (action === 'export') handleExportCSV();
     if (action === 'support') setShowSupport(!showSupport);
     if (action === 'profile') setShowEditProfile(true);
+    if (action === 'join') handleCopyJoinLink();
     if (action === 'sync') {
-      setSyncMsg('Auto-sync is enabled. Sales sync every 30 seconds when online.');
+      setSyncMsg('Auto-sync is enabled. Giving records sync every 30 seconds when online.');
       setTimeout(() => setSyncMsg(''), 4000);
     }
     if (action === 'plans') {
@@ -204,7 +202,7 @@ const Settings = () => {
       {/* Header */}
       <div>
         <h2 className="text-display text-ink">Settings</h2>
-        <p className="text-body text-ink-muted mt-0.5">Manage your business profile, plan and data.</p>
+        <p className="text-body text-ink-muted mt-0.5">Manage your church profile, plan and data.</p>
       </div>
 
       {/* REFERRALS */}
@@ -220,7 +218,7 @@ const Settings = () => {
                   <img src={user.profileImage} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
                   <span className="text-white font-black text-xl">
-                    {user?.businessName?.charAt(0).toUpperCase() || 'M'}
+                    {user?.businessName?.charAt(0).toUpperCase() || 'C'}
                   </span>
                 )}
               </div>
@@ -235,7 +233,7 @@ const Settings = () => {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <p className="text-heading text-ink truncate">{user?.businessName || 'My Store'}</p>
+                <p className="text-heading text-ink truncate">{user?.businessName || 'My Church'}</p>
                 <Badge tone={isPaidUser ? 'brand' : 'neutral'} dot>{planName} plan</Badge>
               </div>
               <p className="text-caption text-ink-muted truncate">{user?.email || ''}</p>
@@ -243,30 +241,6 @@ const Settings = () => {
           </div>
           <Button variant="secondary" size="sm" onClick={() => setShowEditProfile(true)}>Edit details</Button>
         </div>
-      </Card>
-
-      {/* SIMPLE MODE */}
-      <Card className="p-4 flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-body font-semibold text-ink">Simple mode</p>
-          <p className="text-caption text-ink-muted">Big buttons and numbers only — for anyone who finds reading hard.</p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={simpleMode}
-          aria-label="Toggle simple mode"
-          onClick={() => {
-            const next = !simpleMode;
-            writeSimpleMode(next);
-            setSimpleMode(next);
-          }}
-          className={`relative w-12 h-7 rounded-full shrink-0 transition-colors ${simpleMode ? 'bg-brand-500' : 'bg-slate-300'}`}
-        >
-          <span
-            className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${simpleMode ? 'left-[1.375rem]' : 'left-0.5'}`}
-          />
-        </button>
       </Card>
 
       {/* OPTIONS */}
@@ -319,10 +293,10 @@ const Settings = () => {
       <Card className="p-5 border-negative/20">
         <SectionHeader
           title="Test data"
-          subtitle="Clear only your recorded sales to start testing from a clean account."
+          subtitle="Clear only your recorded offerings to start testing from a clean account."
         />
         <Button variant="danger" size="sm" icon={Trash2} onClick={handleClearSales}>
-          Clear sales data
+          Clear giving records
         </Button>
         {clearSalesStatus && <p className="text-caption text-negative font-semibold mt-2">{clearSalesStatus}</p>}
       </Card>
@@ -333,8 +307,8 @@ const Settings = () => {
           <div className="w-full max-w-xl bg-surface rounded-t-card sm:rounded-card shadow-lg p-6 max-h-[92vh] overflow-y-auto animate-fade-in">
             <div className="flex items-start justify-between mb-5">
               <div>
-                <p className="text-micro font-bold uppercase tracking-widest text-ink-muted">Store profile</p>
-                <h2 className="text-title text-ink mt-1">Edit business details</h2>
+                <p className="text-micro font-bold uppercase tracking-widest text-ink-muted">Church profile</p>
+                <h2 className="text-title text-ink mt-1">Edit church details</h2>
               </div>
               <button type="button" onClick={() => setShowEditProfile(false)} aria-label="Close"
                 className="p-2 rounded-full hover:bg-surface-sunken text-ink-muted transition-colors">
@@ -351,17 +325,10 @@ const Settings = () => {
               />
 
               <label className="flex flex-col gap-1.5">
-                <span className="text-micro font-bold uppercase tracking-wide text-ink-secondary">Business type</span>
-                <select
-                  value={profileForm.businessType}
-                  onChange={(e) => handleProfileFieldChange('businessType', e.target.value)}
-                  className="w-full h-11 rounded-field bg-surface border border-slate-200 hover:border-slate-300 px-3.5 text-body text-ink outline-none transition-all duration-150 focus:border-brand-400 focus:shadow-ring"
-                >
-                  <option value="">Select a type</option>
-                  {businessTypes.map((type) => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
+                <span className="text-micro font-bold uppercase tracking-wide text-ink-secondary">Account type</span>
+                <p className="w-full h-11 rounded-field border border-slate-200 bg-surface-sunken px-3.5 text-body text-ink-secondary flex items-center">
+                  Church
+                </p>
               </label>
 
               <Input
@@ -382,41 +349,11 @@ const Settings = () => {
               </label>
 
               <Input
-                label="Bank account"
+                label="Church bank account"
                 value={profileForm.bankAccount}
                 onChange={(e) => handleProfileFieldChange('bankAccount', e.target.value)}
                 placeholder="Account name / number"
               />
-
-              {/* Modules */}
-              <div className="rounded-field border border-slate-200 bg-surface-muted p-4">
-                <p className="text-micro font-bold uppercase tracking-wide text-ink-secondary mb-3">Modules</p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {MODULE_OPTIONS.map((module) => {
-                    const checked = selectedModules.includes(module.key);
-                    return (
-                      <label
-                        key={module.key}
-                        className={`flex items-center gap-3 rounded-field border px-3 py-2.5 cursor-pointer transition-all ${
-                          checked ? 'border-brand-300 bg-brand-50' : 'border-slate-200 bg-surface hover:border-slate-300'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => setSelectedModules((prev) => prev.includes(module.key) ? prev.filter((item) => item !== module.key) : [...prev, module.key])}
-                          className="h-4 w-4 rounded border-slate-300 text-brand-500 focus:ring-brand-400 flex-shrink-0"
-                        />
-                        <module.icon size={16} className={`flex-shrink-0 ${checked ? 'text-brand-600' : 'text-ink-muted'}`} aria-hidden />
-                        <span className="min-w-0">
-                          <span className="block text-caption font-bold text-ink">{module.label}</span>
-                          <span className="block text-micro text-ink-muted truncate">{module.description}</span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
@@ -447,7 +384,7 @@ const Settings = () => {
         <Card className="p-5">
           <SectionHeader
             title="Choose a plan"
-            subtitle="Upgrade when your business outgrows the free limits."
+            subtitle="Upgrade when your church outgrows the free limits."
             actionLabel="Close"
             onAction={() => setShowPlans(false)}
           />

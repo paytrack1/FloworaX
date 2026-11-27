@@ -8,25 +8,22 @@ import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import SalesHistory from './pages/SalesHistory';
 import Expenses from './pages/Expenses';
-import Bookings from './pages/Bookings';
-import Invoices from './pages/Invoices';
 import Events from './pages/Events';
 import Customers from './pages/Customers';
+import Attendance from './pages/Attendance';
 import Communications from './pages/Communications';
 import MoreMenu from './pages/MoreMenu';
-import TeamManagement from './pages/TeamManagement';
+import JoinChurch from './pages/JoinChurch';
 import Sidebar from './components/Sidebar';
 import BottomNav from './components/BottomNav';
 import { getEnabledModules } from './store/modules';
-import PublicBooking from './pages/PublicBooking';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import Cookies from './pages/Cookies';
 import Contact from './pages/Contact';
 import Waitlist from './pages/Waitlist';
 import NotFound from './pages/NotFound';
-import BusinessTypeOnboarding from './pages/BusinessTypeOnboarding';
-import BulkOffering from './pages/BulkOffering';
+import ChurchSetup from './pages/BusinessTypeOnboarding';
 import VerifyEmail from './pages/VerifyEmail';
 import ResetPassword from './pages/ResetPassword';
 import EventRegistration from './pages/EventRegistration';
@@ -51,13 +48,15 @@ const App = () => {
     if (isAuthenticated) init();
   }, [isAuthenticated, init]);
 
-  // â”€â”€ Public routes â”€â”€
+  // ── Public routes ──
   const path = window.location.pathname;
 
-  if (path.startsWith('/book/') || path.startsWith('/booking/')) {
-    return <PublicBooking />;
+  // Public member registration: /join/<ownerId>
+  if (path.startsWith('/join/')) {
+    return <JoinChurch />;
   }
 
+  // Public event registration: /events/<eventId>
   if (path.startsWith('/events/')) {
     return <EventRegistration />;
   }
@@ -73,7 +72,7 @@ const App = () => {
     if (token) return <ResetPassword token={token} />;
   }
 
-  // â”€â”€ Not logged in â”€â”€
+  // ── Not logged in ──
   if (!isAuthenticated) {
     // Referral signup links: /register?ref=CODE
     if (path === '/register') {
@@ -91,44 +90,44 @@ const App = () => {
     return <Login mode={screen} />;
   }
 
-  // â”€â”€ Email not verified â”€â”€
+  // ── Email not verified ──
   if (user && !user.emailVerified) {
     return <VerifyEmail />;
   }
 
-  // â”€â”€ Business type not set (ONLY this check â€” not phone/address etc) â”€â”€
-  if (user && !user.businessType) {
-    return <BusinessTypeOnboarding />;
+  // ── Church profile not set ──
+  // Every account is a church account. This runs once, right after signup,
+  // and is the only onboarding step in the product.
+  if (user && (!user.businessType || user.businessType.toLowerCase() !== 'church')) {
+    return <ChurchSetup />;
   }
 
   if (user?.role === 'admin' && path === '/admin') {
     return <AdminDashboard />;
   }
 
-  // â”€â”€ Page renderer â”€â”€
+  // ── Page renderer ──
   const renderContent = () => {
     if (isSaleModalOpen) return <NewSale onBack={() => setSaleModal(false)} />;
-    // Route guard: hidden-at-launch or not-enabled modules fall back to Home.
-    // 'reports' is always accessible (Sidebar force-shows it).
+    // Route guard: only church modules can be opened. Anything else (including
+    // stale tabs from an old session) falls back to Home.
     const enabled = getEnabledModules(user);
-    const alwaysVisible = ['home', 'reports'];
+    const alwaysVisible = ['home', 'reports', 'more'];
     if (activeTab !== 'home' && !alwaysVisible.includes(activeTab) && !enabled.includes(activeTab)) {
       return <Home />;
     }
     switch (activeTab) {
-      case 'home':      return <Home />;
-      case 'sales':     return <SalesHistory />;
-      case 'reports':   return <Reports />;
-      case 'expenses':  return <Expenses />;
-      case 'bookings':  return <Bookings />;
-      case 'invoices': return <Invoices />;
-      case 'events':    return <Events />;
-      case 'customers': return <Customers />;
+      case 'home':           return <Home />;
+      case 'sales':          return <SalesHistory />;
+      case 'reports':        return <Reports />;
+      case 'expenses':       return <Expenses />;
+      case 'events':         return <Events />;
+      case 'customers':      return <Customers />;
+      case 'attendance':     return <Attendance />;
       case 'communications': return <Communications />;
-      case 'more': return <MoreMenu />;
-      case 'team': return <TeamManagement />;
-      case 'settings':  return <Settings />;
-      default:          return <Home />;
+      case 'more':           return <MoreMenu />;
+      case 'settings':       return <Settings />;
+      default:               return <Home />;
     }
   };
 
@@ -143,7 +142,7 @@ const App = () => {
             <div className="flex items-center gap-2 mb-1">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
               <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
-                Live System
+                Church workspace
               </p>
             </div>
             <p className="text-2xl font-black text-[#0F172A] tracking-tighter">
@@ -171,10 +170,10 @@ const App = () => {
               className="w-9 h-9 rounded-xl bg-[#185FA5] flex items-center justify-center overflow-hidden cursor-pointer active:scale-95 transition-transform"
             >
               {user?.profileImage ? (
-                <img src={user.profileImage} alt="Profile" className="w-full h-full object-cover" />
+                <img src={user.profileImage} alt="Church logo" className="w-full h-full object-cover" />
               ) : (
                 <span className="text-white font-black text-sm">
-                  {user?.businessName?.charAt(0).toUpperCase() || 'M'}
+                  {user?.businessName?.charAt(0).toUpperCase() || 'C'}
                 </span>
               )}
             </div>
@@ -192,7 +191,7 @@ const App = () => {
           className="lg:hidden fixed right-5 bottom-24 z-30 inline-flex items-center gap-2 rounded-full bg-[#185FA5] px-4 py-3 text-sm font-black text-white shadow-lg shadow-blue-900/30 active:scale-95 transition-transform"
         >
           <Plus size={18} strokeWidth={3} />
-          New sale
+          Record offering
         </button>
 
       </main>

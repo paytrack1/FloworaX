@@ -1,19 +1,19 @@
 ﻿import React, { useState, useEffect } from "react";
 import { useStore } from "../store/useStore";
-import { Package, Car, Store, Users, Zap, Megaphone, Wrench, DollarSign, Plus, Trash2, TrendingDown } from "lucide-react";
+import { Building2, Car, Users, Zap, Megaphone, Wrench, HeartHandshake, DollarSign, Trash2, TrendingDown } from "lucide-react";
 
 const CATEGORIES = [
-  { label: "Stock / Inventory", icon: Package },
-  { label: "Transport",         icon: Car },
-  { label: "Rent",              icon: Store },
-  { label: "Salary / Staff",    icon: Users },
-  { label: "Utilities",         icon: Zap },
-  { label: "Marketing",         icon: Megaphone },
-  { label: "Equipment",         icon: Wrench },
-  { label: "Other",             icon: DollarSign },
+  { label: "Utilities",          icon: Zap },
+  { label: "Rent / Mortgage",    icon: Building2 },
+  { label: "Staff / Stipends",   icon: Users },
+  { label: "Outreach / Missions", icon: Megaphone },
+  { label: "Welfare",            icon: HeartHandshake },
+  { label: "Transport",          icon: Car },
+  { label: "Equipment / Repairs", icon: Wrench },
+  { label: "Other",              icon: DollarSign },
 ];
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3000";
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "https://flowora-backend-only.onrender.com";
 
 const Expenses = () => {
   const { token } = useStore();
@@ -26,8 +26,6 @@ const Expenses = () => {
 
   const authHeaders = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
 
-  useEffect(() => { fetchExpenses(); }, []);
-
   const fetchExpenses = async () => {
     try {
       const res  = await fetch(`${BACKEND_URL}/api/expenses`, { headers: authHeaders });
@@ -36,6 +34,11 @@ const Expenses = () => {
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
   };
+
+  useEffect(() => { 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchExpenses(); 
+  }, []);
 
   const handleCreate = async () => {
     if (!form.description.trim() || !form.amount) { setError("Description and amount are required"); return; }
@@ -76,8 +79,8 @@ const Expenses = () => {
     <div className="bg-[#F5F7FA] min-h-screen pb-32">
       <div className="p-6 bg-white border-b border-[#E2E8F0] shadow-sm flex justify-between items-center">
         <div>
-          <h1 className="text-xl font-black text-[#0F172A]">Expenses</h1>
-          <p className="text-[#94A3B8] text-xs font-medium mt-0.5">{expenses.length} total expenses</p>
+          <h1 className="text-xl font-black text-[#0F172A]">Church expenses</h1>
+          <p className="text-[#94A3B8] text-xs font-medium mt-0.5">{expenses.length} recorded expenses</p>
         </div>
         <button onClick={() => setShowForm(true)} className="bg-[#185FA5] text-white px-4 py-2 rounded-xl font-bold text-sm active:scale-95 transition-all">
           + Expense
@@ -95,11 +98,11 @@ const Expenses = () => {
 
         {showForm && (
           <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-sm mb-4">
-            <p className="text-[#0F172A] font-bold text-sm mb-4">New Expense</p>
+            <p className="text-[#0F172A] font-bold text-sm mb-4">Record an expense</p>
             <div className="flex flex-col gap-3">
               <div>
                 <label className="text-[#0F172A] text-xs font-bold uppercase tracking-wide mb-1.5 block">Description *</label>
-                <input value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="e.g. Office rent payment"
+                <input value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="e.g. Diesel for the generator"
                   className="w-full border border-[#E2E8F0] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#185FA5]" />
               </div>
               <div>
@@ -118,7 +121,7 @@ const Expenses = () => {
               <div className="flex gap-3">
                 <button onClick={() => { setShowForm(false); setError(""); }} className="flex-1 py-3 border border-[#E2E8F0] rounded-xl font-bold text-[#64748B] text-sm">Cancel</button>
                 <button onClick={handleCreate} disabled={saving} className="flex-1 py-3 bg-[#185FA5] text-white rounded-xl font-bold text-sm disabled:opacity-60">
-                  {saving ? "Saving..." : "Add Expense"}
+                  {saving ? "Saving..." : "Save expense"}
                 </button>
               </div>
             </div>
@@ -134,7 +137,7 @@ const Expenses = () => {
                 <TrendingDown size={28} className="text-red-400" />
               </div>
               <p className="text-[#94A3B8] text-sm font-medium">No expenses yet</p>
-              <p className="text-[#CBD5E1] text-xs">Tap "+ Expense" to log your first expense</p>
+              <p className="text-[#CBD5E1] text-xs">Tap "+ Expense" to log your first church expense</p>
             </div>
           ) : expenses.map(expense => (
             <div key={expense._id || expense.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-sm">

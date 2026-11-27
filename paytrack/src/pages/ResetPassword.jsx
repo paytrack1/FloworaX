@@ -21,7 +21,7 @@ const ResetPassword = ({ token }) => {
     try {
       await resetPassword(token, form.password);
       setDone(true);
-    } catch (err) {
+    } catch {
       // authError set in store
     } finally {
       setLoading(false);

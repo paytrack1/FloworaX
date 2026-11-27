@@ -1,25 +1,15 @@
 ﻿import React from 'react';
-import { Home, BarChart2, FileText, Settings, LogOut, Plus, Zap, TrendingDown, Calendar, Receipt, Users, Ticket, MessageSquare } from 'lucide-react';
+import { LogOut, Plus, Zap } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { getEnabledModules } from '../store/modules';
 import { getTerminology } from '../utils/terminology';
-const tabs = [
-  { id: 'home',      label: 'Home',      icon: Home },
-  { id: 'sales',     label: 'Sales',     icon: BarChart2 },
-  { id: 'reports',   label: 'Reports',   icon: FileText },
-  { id: 'expenses',  label: 'Expenses',  icon: TrendingDown },
-  { id: 'bookings',  label: 'Bookings',  icon: Calendar },
-  { id: 'invoices',  label: 'Invoices',  icon: Receipt },
-  { id: 'events',    label: 'Events',    icon: Ticket },
-  { id: 'customers', label: 'Customers', icon: Users },
-  { id: 'communications', label: 'Communications', icon: MessageSquare },
-  { id: 'settings',  label: 'Settings',  icon: Settings },
-];
+import { NAV_ITEM_PRIORITY } from '../constants/navItems';
+
 const Sidebar = () => {
-  const { activeTab, setActiveTab,setSaleModal, logout, user } = useStore();
+  const { activeTab, setActiveTab, setSaleModal, logout, user } = useStore();
   const enabledModules = getEnabledModules(user);
-  const terms = getTerminology(user?.businessType);
-  const visibleTabs = tabs.filter(({ id }) => id === 'reports' || enabledModules.includes(id));
+  const terms = getTerminology();
+  const visibleTabs = NAV_ITEM_PRIORITY.filter(({ id }) => enabledModules.includes(id));
 
   return (
     <aside className="hidden lg:flex fixed top-0 left-0 bottom-0 w-64 bg-[#0F172A] flex-col z-50">
@@ -29,8 +19,8 @@ const Sidebar = () => {
             <Zap size={20} className="text-white" />
           </div>
           <div>
-            <p className="text-white font-black text-lg leading-none tracking-tight">Flowora</p>
-            <p className="text-[#2F5FB3] font-black text-sm leading-none">Lite</p>
+            <p className="text-white font-black text-lg leading-none tracking-tight">FloworaX</p>
+            <p className="text-[#8DB3FF] font-bold text-[10px] uppercase tracking-[0.18em] leading-none mt-1">For churches</p>
           </div>
         </div>
       </div>
@@ -41,15 +31,15 @@ const Sidebar = () => {
         </button>
       </div>
       <div className="px-4 mb-4">
-        <p className="text-slate-600 text-[10px] font-black uppercase tracking-widest">Navigation</p>
+        <p className="text-slate-600 text-[10px] font-black uppercase tracking-widest">Church</p>
       </div>
       <nav className="flex-1 px-3 space-y-1">
-        {visibleTabs.map(({ id, label, icon: Icon }) => {
+        {visibleTabs.map(({ id, label, labelKey, icon: Icon }) => {
           const isActive = activeTab === id;
           return (
             <button key={id} onClick={() => setActiveTab(id)} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left ${isActive ? "bg-[#2F5FB3] text-white" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}>
               <Icon size={18} strokeWidth={isActive ? 2.5 : 1.8} />
-              <span className="font-bold text-sm">{id === 'customers' ? terms.customerPlural : label}</span>
+              <span className="font-bold text-sm">{labelKey ? terms[labelKey] : label}</span>
               {isActive && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-white/60" />}
             </button>
           );
@@ -61,18 +51,18 @@ const Sidebar = () => {
             onClick={() => { setActiveTab('home'); window.history.pushState({}, '', '/admin'); window.location.reload(); }}
             className="w-full rounded-xl border border-[#2F5FB3] px-3 py-2 text-left text-sm font-bold text-[#8DB3FF]"
           >
-            Admin dashboard
+            Platform admin
           </button>
         )}
         <div className="flex items-center gap-3 px-2 py-3">
           <div className="w-9 h-9 rounded-xl bg-[#2F5FB3] flex items-center justify-center flex-shrink-0">
-            <span className="text-white font-black text-sm">{user?.businessName?.charAt(0).toUpperCase() || "M"}</span>
+            <span className="text-white font-black text-sm">{user?.businessName?.charAt(0).toUpperCase() || "C"}</span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-white font-bold text-sm truncate leading-none mb-0.5">{user?.businessName || "My Store"}</p>
+            <p className="text-white font-bold text-sm truncate leading-none mb-0.5">{user?.businessName || "My Church"}</p>
             <p className="text-slate-500 text-[10px] font-bold truncate">{user?.email || ""}</p>
           </div>
-          <button onClick={logout} className="p-1.5 text-slate-500 hover:text-red-400 transition-colors flex-shrink-0">
+          <button onClick={logout} className="p-1.5 text-slate-500 hover:text-red-400 transition-colors flex-shrink-0" aria-label="Sign out">
             <LogOut size={16} />
           </button>
        </div>

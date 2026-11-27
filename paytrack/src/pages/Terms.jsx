@@ -13,7 +13,7 @@ const Terms = () => (
         </section>
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">2. Description of Service</h2>
-          <p>Flowora is a business management platform for service businesses, offering booking management, invoicing, sales tracking, expense tracking, and payment processing via Paystack.</p>
+          <p>FloworaX is a church management platform for churches and ministries, offering member records, offering and expense tracking, events, member communications, and reporting.</p>
         </section>
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">3. Account Registration</h2>
@@ -21,7 +21,7 @@ const Terms = () => (
         </section>
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">4. Subscription Plans and Billing</h2>
-          <p>Flowora offers Free, Pro, and Business tiers with different feature limits. Paid subscriptions are billed as described at checkout. You may cancel at any time; access continues until the end of the current billing period.</p>
+          <p>FloworaX offers monthly plans with different member limits. Paid subscriptions are billed as described at checkout. You may cancel at any time; access continues until the end of the current billing period.</p>
         </section>
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">5. Payments</h2>
@@ -29,11 +29,11 @@ const Terms = () => (
         </section>
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">6. Acceptable Use</h2>
-          <p>You agree not to use the Service for unlawful purposes, to misrepresent your business, or to attempt to disrupt or reverse-engineer the Service.</p>
+          <p>You agree not to use the Service for unlawful purposes, to misrepresent your church, or to attempt to disrupt or reverse-engineer the Service.</p>
         </section>
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">7. Data Ownership</h2>
-          <p>You retain ownership of your business data. We process it to provide the Service, as described in our Privacy Policy.</p>
+          <p>You retain ownership of your church data. We process it to provide the Service, as described in our Privacy Policy.</p>
         </section>
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">8. Limitation of Liability</h2>

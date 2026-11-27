@@ -130,9 +130,6 @@ export const useStore = create(
         set({ isAuthenticated: false, user: null, token: null, sales: [], transactions: [], activeTab: 'home', isSaleModalOpen: false, authError: null, referral: null });
       },
 
-      referral: null,
-      referralError: null,
-
       fetchReferrals: async () => {
         const { token } = get();
         if (!token) return;
@@ -156,18 +153,14 @@ export const useStore = create(
       requestWithdrawal: async () => {
         const { token } = get();
         if (!token) throw new Error('Authentication required');
-        try {
-          const res = await apiFetch(`${BACKEND_URL}/api/referrals/withdraw`, {
-            method: 'POST',
-            headers: authHeaders(token),
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.error || 'Failed to request withdrawal');
-          await get().fetchReferrals();
-          return data;
-        } catch (err) {
-          throw err;
-        }
+        const res = await apiFetch(`${BACKEND_URL}/api/referrals/withdraw`, {
+          method: 'POST',
+          headers: authHeaders(token),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Failed to request withdrawal');
+        await get().fetchReferrals();
+        return data;
       },
 
       setProfileImage: (imageUrl) => {
@@ -205,19 +198,15 @@ export const useStore = create(
       resetBusinessSetup: async () => {
         const { token } = get();
         if (!token) throw new Error('Authentication required');
-        try {
-          const res = await apiFetch(`${BACKEND_URL}/api/auth/profile`, {
-            method: 'PATCH',
-            headers: authHeaders(token),
-            body: JSON.stringify({ businessType: '' }),
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data.error || 'Failed to reset business setup');
-          set({ user: data.user });
-          return data;
-        } catch (err) {
-          throw err;
-        }
+        const res = await apiFetch(`${BACKEND_URL}/api/auth/profile`, {
+          method: 'PATCH',
+          headers: authHeaders(token),
+          body: JSON.stringify({ businessType: '' }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Failed to reset business setup');
+        set({ user: data.user });
+        return data;
       },
 
       setBusinessType: async (businessType) => {

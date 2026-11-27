@@ -1,11 +1,22 @@
 ﻿import React, { useEffect, useState } from 'react';
 import { useStore } from '../store/useStore';
 import { fetchFinancialSummary } from '../api/financial';
+import { fetchAttendanceSummary } from '../api/attendance';
+import { ClipboardCheck, ChevronRight, Users, Sparkles } from 'lucide-react';
 
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+const formatDay = (dateStr) => {
+  if (!dateStr) return '';
+  const d = new Date(`${dateStr}T00:00:00`);
+  return Number.isNaN(d.getTime())
+    ? dateStr
+    : d.toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
+};
+
 const Reports = () => {
-  const { token, sales, fetchSales } = useStore();
+  const { token, sales, fetchSales, setActiveTab } = useStore();
+  const [attendance, setAttendance] = useState(null);
   const [summary, setSummary] = useState({
     totalRevenue: 0,
     totalExpenses: 0,
@@ -31,6 +42,7 @@ const Reports = () => {
       }
     };
     loadSummary();
+    fetchAttendanceSummary(token).then(setAttendance).catch(() => setAttendance(null));
   }, [token]);
 
   // Derived stats
@@ -53,18 +65,18 @@ const Reports = () => {
     <div className="bg-[#F5F7FA] min-h-screen pb-32">
       {/* Header */}
       <div className="p-6 bg-white border-b border-[#E2E8F0] shadow-sm">
-        <h1 className="text-xl font-black text-[#0F172A]">Sales Reports</h1>
-        <p className="text-[#94A3B8] text-xs font-medium mt-0.5">All-time performance</p>
+        <h1 className="text-xl font-black text-[#0F172A]">Church Reports</h1>
+        <p className="text-[#94A3B8] text-xs font-medium mt-0.5">Giving, expenses and attendance at a glance</p>
       </div>
 
       <div className="p-6 flex flex-col gap-4">
         {/* KPI Grid */}
         <div className="grid grid-cols-2 gap-3">
           {[
-            { label: 'Total Revenue',   value: `₦${total.toLocaleString()}`,              color: '#0F172A' },
-            { label: 'Total Sales',     value: count,                                      color: '#0F172A' },
-            { label: 'Avg Sale Value',  value: `₦${avg.toLocaleString()}`,                color: '#185FA5' },
-            { label: 'Net Profit',      value: `₦${Math.round(netProfit).toLocaleString()}`, color: '#15803D' },
+            { label: 'Total Offerings',   value: `₦${total.toLocaleString()}`,              color: '#0F172A' },
+            { label: 'Giving Records',    value: count,                                      color: '#0F172A' },
+            { label: 'Average Gift',      value: `₦${avg.toLocaleString()}`,                color: '#185FA5' },
+            { label: 'Net Balance',       value: `₦${Math.round(netProfit).toLocaleString()}`, color: '#15803D' },
             { label: 'Total Expenses',   value: `₦${Math.round(summary.totalExpenses).toLocaleString()}`, color: '#DC2626' },
           ].map((kpi) => (
             <div key={kpi.label} className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-sm">
@@ -80,23 +92,71 @@ const Reports = () => {
         <div className="bg-[#185FA5] p-5 rounded-2xl text-white flex items-center justify-between">
           <div>
             <p className="text-blue-200 text-[11px] font-semibold uppercase tracking-widest mb-1">
-              Paystack Verification Rate
+              Verified Giving Rate
             </p>
             <p className="text-4xl font-black">
               {count > 0 ? ((verified / count) * 100).toFixed(1) : 0}%
             </p>
             <p className="text-blue-200 text-xs mt-1 font-medium">
-              {verified} of {count} sales verified
+              {verified} of {count} giving records verified
             </p>
           </div>
           <div className="text-5xl opacity-20">✓</div>
         </div>
 
+        {/* Attendance summary */}
+        <button
+          onClick={() => setActiveTab('attendance')}
+          className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-sm text-left w-full active:scale-[0.99] transition-transform"
+        >
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-xl bg-[#EEF4FF] text-[#185FA5] flex items-center justify-center">
+                <ClipboardCheck size={16} />
+              </span>
+              <span>
+                <span className="block font-black text-[#0F172A] text-sm">Attendance</span>
+                <span className="block text-[11px] text-slate-400">Who is in church each week</span>
+              </span>
+            </span>
+            <ChevronRight size={16} className="text-slate-300" />
+          </div>
+
+          {attendance?.lastSession ? (
+            <div className="grid grid-cols-3 gap-3 mt-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Last service</p>
+                <p className="font-black text-xl text-[#185FA5] mt-0.5">{attendance.lastSession.count}</p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Recent avg.</p>
+                <p className="font-black text-xl text-[#0F172A] mt-0.5">{attendance.averageLastEight}</p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">First-timers</p>
+                <p className="font-black text-xl text-emerald-600 mt-0.5">{attendance.visitorsThisMonth}</p>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
+              <Users size={14} />
+              No attendance recorded yet — take it after your next service.
+            </div>
+          )}
+
+          {attendance?.lastSession && (
+            <p className="text-[11px] text-slate-400 mt-3 flex items-center gap-1.5">
+              <Sparkles size={12} className="text-[#185FA5]" />
+              Latest: {attendance.lastSession.serviceType} · {formatDay(attendance.lastSession.date)}
+            </p>
+          )}
+        </button>
+
         {/* Real Bar Chart */}
         <div className="bg-white p-6 rounded-2xl border border-[#E2E8F0] shadow-sm">
           <div className="flex justify-between items-center mb-5">
-            <h4 className="text-[#0F172A] font-bold text-sm">Revenue by Day</h4>
-            <span className="text-[#94A3B8] text-[11px] font-medium">This week</span>
+            <h4 className="text-[#0F172A] font-bold text-sm">Giving by Day</h4>
+            <span className="text-[#94A3B8] text-[11px] font-medium">By weekday</span>
           </div>
 
           {count === 0 ? (

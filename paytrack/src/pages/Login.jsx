@@ -21,7 +21,7 @@ const Login = ({ mode: initialMode = 'login', referralCode = null }) => {
     try {
       await forgotPassword(form.email);
       setResetSent(true);
-    } catch (err) {
+    } catch {
       // authError set in store
     } finally {
       setLoading(false);
@@ -39,7 +39,7 @@ const Login = ({ mode: initialMode = 'login', referralCode = null }) => {
       } else {
         await login(form.email, form.password);
       }
-    } catch (err) {
+    } catch {
       // authError set in store
     } finally {
       setLoading(false);
@@ -53,8 +53,8 @@ const Login = ({ mode: initialMode = 'login', referralCode = null }) => {
   };
 
   const titles = {
-    login: { eyebrow: 'Welcome back', heading: 'Sign in to Flowora' },
-    register: { eyebrow: 'Get started', heading: 'Create your account' },
+    login: { eyebrow: 'Welcome back', heading: 'Sign in to FloworaX' },
+    register: { eyebrow: 'Church signup', heading: 'Create your church account' },
     forgot: { eyebrow: 'Password help', heading: 'Reset your password' },
   };
   const t = titles[mode] || titles.login;
@@ -101,7 +101,7 @@ const Login = ({ mode: initialMode = 'login', referralCode = null }) => {
                 type="email"
                 autoComplete="email"
                 icon={Mail}
-                placeholder="you@store.com"
+                placeholder="you@church.org"
                 value={form.email}
                 onChange={handleChange}
               />
@@ -144,19 +144,19 @@ const Login = ({ mode: initialMode = 'login', referralCode = null }) => {
                 type="email"
                 autoComplete="email"
                 icon={Mail}
-                placeholder="you@store.com"
+                placeholder="you@church.org"
                 value={form.email}
                 onChange={handleChange}
               />
 
               {mode === 'register' && (
                 <Input
-                  label="Business or ministry name"
+                  label="Church name"
                   name="businessName"
                   type="text"
                   autoComplete="organization"
                   icon={Store}
-                  placeholder="e.g. Grace Assembly or Blessing Salon"
+                  placeholder="e.g. Grace Assembly Ministries"
                   value={form.businessName}
                   onChange={handleChange}
                 />
@@ -198,7 +198,7 @@ const Login = ({ mode: initialMode = 'login', referralCode = null }) => {
         </form>
 
         <p className="text-center text-micro font-bold uppercase tracking-widest text-ink-faint mt-8">
-          Flowora · Secure payments via Paystack
+          FloworaX &middot; Built for churches
         </p>
       </div>
     </div>

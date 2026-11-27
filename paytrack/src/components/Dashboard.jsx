@@ -3,7 +3,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
 import {
-  TrendingUp, Wallet, PiggyBank, ReceiptText, CalendarDays, Scissors, Sparkles,
+  TrendingUp, Wallet, PiggyBank, ReceiptText, Sparkles,
   ArrowRight, Plus, FileText, RefreshCw, Inbox,
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
@@ -75,14 +75,14 @@ const Dashboard = ({ onNewSale, onNewExpense, onOpenReports }) => {
             {user?.businessName || 'Welcome back'}
           </h1>
           <p className="text-body text-ink-muted mt-0.5">
-            Here's how your business is performing.
+            Here&rsquo;s how your church is doing.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" icon={RefreshCw} onClick={handleRefresh} aria-label="Refresh dashboard">
             <span className="hidden sm:inline">Refresh</span>
           </Button>
-          <Button size="sm" icon={Plus} onClick={onNewSale}>New sale</Button>
+          <Button size="sm" icon={Plus} onClick={onNewSale}>Record offering</Button>
         </div>
       </div>
 
@@ -95,7 +95,7 @@ const Dashboard = ({ onNewSale, onNewExpense, onOpenReports }) => {
       {/* ── KPI row ── */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
         <StatCard
-          title="Revenue"
+          title="Offerings & income"
           value={formatNaira(s.totalRevenue)}
           subtitle="This month"
           icon={TrendingUp}
@@ -109,16 +109,16 @@ const Dashboard = ({ onNewSale, onNewExpense, onOpenReports }) => {
           tone="negative"
         />
         <StatCard
-          title="Net profit"
+          title="Net balance"
           value={formatNaira(s.netProfit)}
           subtitle={profitMargin !== null ? `${profitMargin}% margin` : 'This month'}
           icon={PiggyBank}
           tone={s.netProfit >= 0 ? 'positive' : 'negative'}
         />
         <StatCard
-          title="Transactions"
+          title="Giving records"
           value={String(s.transactionCount ?? 0)}
-          subtitle="Completed this month"
+          subtitle="Recorded this month"
           icon={ReceiptText}
           tone="neutral"
         />
@@ -127,13 +127,13 @@ const Dashboard = ({ onNewSale, onNewExpense, onOpenReports }) => {
       {/* ── Revenue chart + breakdown ── */}
       <div className="grid gap-4 lg:grid-cols-3 mb-8">
         <Card className="lg:col-span-2 p-5">
-          <SectionHeader title="Revenue overview" subtitle="Revenue vs expenses, last 6 months" />
+          <SectionHeader title="Giving overview" subtitle="Offerings vs expenses, last 6 months" />
           {trend.length === 0 ? (
             <EmptyState
               icon={TrendingUp}
               title="No data yet"
-              description="Your revenue chart appears here as soon as you record your first sales."
-              actionLabel="Record a sale"
+              description="Your giving chart appears here as soon as you record your first offering."
+              actionLabel="Record an offering"
               onAction={onNewSale}
             />
           ) : (
@@ -169,15 +169,13 @@ const Dashboard = ({ onNewSale, onNewExpense, onOpenReports }) => {
         <Card className="p-5">
           <SectionHeader title="Quick actions" />
           <div className="flex flex-col gap-2.5">
-            <Button icon={Plus} onClick={onNewSale} className="justify-start">Record a sale</Button>
+            <Button icon={Plus} onClick={onNewSale} className="justify-start">Record offering</Button>
             <Button variant="secondary" icon={FileText} onClick={onNewExpense} className="justify-start">Add an expense</Button>
             <Button variant="secondary" icon={ArrowRight} onClick={onOpenReports} className="justify-start">View reports</Button>
           </div>
           <div className="mt-5 pt-5 border-t border-slate-100">
             <p className="text-micro font-bold uppercase tracking-wide text-ink-muted mb-2">Plan usage</p>
             <div className="flex flex-wrap gap-2">
-              <Badge tone="brand" dot>Bookings: {dashboard?.subscription?.usage?.monthlyBookings ?? 0}</Badge>
-              <Badge tone="neutral" dot>Services: {dashboard?.subscription?.usage?.activeServices ?? 0}</Badge>
               <Badge tone="neutral" dot>Events: {dashboard?.subscription?.usage?.activeEvents ?? 0}</Badge>
             </div>
           </div>
@@ -187,17 +185,17 @@ const Dashboard = ({ onNewSale, onNewExpense, onOpenReports }) => {
       {/* ── Recent activity ── */}
       <Card className="p-5">
         <SectionHeader
-          title="Recent activity"
-          subtitle="Latest transactions across your business"
+          title="Recent giving"
+          subtitle="Latest offerings and income recorded"
           actionLabel="See all"
           onAction={onOpenReports}
         />
         {recentSales.length === 0 ? (
           <EmptyState
             icon={Inbox}
-            title="No sales yet"
-            description="Record your first sale to see activity here."
-            actionLabel="Record a sale"
+            title="No giving recorded yet"
+            description="Record your first offering to see it here."
+            actionLabel="Record an offering"
             onAction={onNewSale}
           />
         ) : (

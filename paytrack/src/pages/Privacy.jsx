@@ -9,11 +9,11 @@ const Privacy = () => (
       <div className="space-y-6 text-sm text-[#475569] leading-relaxed">
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">1. Information We Collect</h2>
-          <p>We collect information you provide directly: name, email, phone number, business details, and transaction data you record in the app. We also collect basic usage data (pages visited, actions taken) to improve the Service.</p>
+          <p>We collect information you provide directly: name, email, phone number, church details, and giving or expense data you record in the app. We also collect basic usage data (pages visited, actions taken) to improve the Service.</p>
         </section>
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">2. How We Use Your Information</h2>
-          <p>We use your data to provide and improve the Service, process payments via Paystack, send transactional emails (booking confirmations, receipts), and communicate important account updates.</p>
+          <p>We use your data to provide and improve the Service, process payments via Paystack, send transactional emails (giving receipts, member messages), and communicate important account updates.</p>
         </section>
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">3. Data Sharing</h2>
@@ -33,7 +33,7 @@ const Privacy = () => (
         </section>
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">7. Children's Privacy</h2>
-          <p>Flowora is intended for business use by adults and is not directed at children under 18.</p>
+          <p>FloworaX is intended for church administration by adults and is not directed at children under 18.</p>
         </section>
         <section>
           <h2 className="font-black text-[#0F172A] text-lg mb-2">8. Changes to This Policy</h2>

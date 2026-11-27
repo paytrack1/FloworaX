@@ -40,8 +40,6 @@ export default function AdminDashboard() {
     return 'bg-slate-100 text-slate-600';
   };
 
-  const formatCurrency = (n) => `₦${(n || 0).toLocaleString()}`;
-
   const planEntries = Object.entries(metrics.planBreakdown || {});
   const topBusinessTypes = metrics.topBusinessTypes || [];
 
@@ -54,8 +52,7 @@ export default function AdminDashboard() {
           { label: 'New This Month', val: metrics.newSignupsThisMonth, bg: 'bg-indigo-500/10 text-indigo-700' },
           { label: 'Premium Users', val: metrics.premiumUsers, bg: 'bg-emerald-500/10 text-emerald-700' },
           { label: 'Verified Users', val: metrics.verifiedUsers, bg: 'bg-green-500/10 text-green-700' },
-          { label: 'Platform Sales', val: metrics.totalSales, bg: 'bg-purple-500/10 text-purple-700' },
-          { label: 'Total Bookings', val: metrics.totalBookings, bg: 'bg-amber-500/10 text-amber-700' },
+          { label: 'Platform Offerings', val: metrics.totalSales, bg: 'bg-purple-500/10 text-purple-700' },
           { label: 'Total Events', val: metrics.totalEvents, bg: 'bg-rose-500/10 text-rose-700' },
         ].map((m, i) => (
           <div key={i} className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
@@ -84,9 +81,9 @@ export default function AdminDashboard() {
         </div>
 
         <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
-          <h2 className="text-lg font-black text-slate-800 mb-4">Top Business Types</h2>
+          <h2 className="text-lg font-black text-slate-800 mb-4">Account types</h2>
           <div className="space-y-3">
-            {topBusinessTypes.length === 0 && <p className="text-sm text-slate-400">No business type data yet.</p>}
+            {topBusinessTypes.length === 0 && <p className="text-sm text-slate-400">No account type data yet.</p>}
             {topBusinessTypes.map((t) => (
               <div key={t.type} className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-slate-600 capitalize">{t.type}</span>
@@ -105,7 +102,7 @@ export default function AdminDashboard() {
           </div>
           <input
             type="text"
-            placeholder="Search email or business..."
+            placeholder="Search email or church..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="px-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-xs"
@@ -116,7 +113,7 @@ export default function AdminDashboard() {
           <table className="w-full text-left text-sm text-slate-600">
             <thead className="bg-slate-50 text-xs text-slate-400 uppercase font-bold">
               <tr>
-                <th className="px-6 py-4">Business Name / Email</th>
+                <th className="px-6 py-4">Church name / Email</th>
                 <th className="px-6 py-4">Plan Status</th>
                 <th className="px-6 py-4">Setup Complete?</th>
                 <th className="px-6 py-4">Date Registered</th>
@@ -126,7 +123,7 @@ export default function AdminDashboard() {
               {filteredUsers.map((usr) => (
                 <tr key={usr._id} className="hover:bg-slate-50/50 transition-colors">
                   <td className="px-6 py-4">
-                    <p className="font-bold text-slate-800">{usr.businessName || 'No Business Name'}</p>
+                    <p className="font-bold text-slate-800">{usr.businessName || 'No church name'}</p>
                     <p className="text-xs text-slate-400">{usr.email}</p>
                   </td>
                   <td className="px-6 py-4">

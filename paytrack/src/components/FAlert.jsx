@@ -52,17 +52,10 @@ const FAlert = ({ type = 'error', message = '', onDismiss, autoDismiss = 0 }) =>
 
   useEffect(() => {
     if (!message) return;
-    setLeaving(false);
     // tiny delay so the DOM paints first, giving the zoom-in animation something to run
     const t = setTimeout(() => setVisible(true), 10);
     return () => clearTimeout(t);
   }, [message]);
-
-  useEffect(() => {
-    if (!autoDismiss || !message) return;
-    const t = setTimeout(() => dismiss(), autoDismiss);
-    return () => clearTimeout(t);
-  }, [message, autoDismiss]);
 
   const dismiss = () => {
     setLeaving(true);
@@ -72,6 +65,12 @@ const FAlert = ({ type = 'error', message = '', onDismiss, autoDismiss = 0 }) =>
       onDismiss?.();
     }, 220);
   };
+
+  useEffect(() => {
+    if (!autoDismiss || !message) return;
+    const t = setTimeout(() => dismiss(), autoDismiss);
+    return () => clearTimeout(t);
+  }, [message, autoDismiss]);
 
   if (!message) return null;
 

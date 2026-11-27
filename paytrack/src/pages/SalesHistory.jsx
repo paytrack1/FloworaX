@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect, useState } from 'react';
 import { useStore } from '../store/useStore';
-import { TrendingUp, ShoppingBag, Download } from 'lucide-react';
+import { TrendingUp, HandCoins, Download } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { fetchFinancialSummary } from '../api/financial';
@@ -63,8 +63,8 @@ const SalesHistory = () => {
     doc.text('Flowora', 14, 15);
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    doc.text('Sales Report', 14, 23);
-    doc.text(`${user?.businessName || 'My Store'}`, 14, 30);
+    doc.text('Offering Report', 14, 23);
+    doc.text(`${user?.businessName || 'My Church'}`, 14, 30);
     doc.text(`Generated: ${new Date().toLocaleString()}`, 120, 23);
 
     // Summary
@@ -78,17 +78,17 @@ const SalesHistory = () => {
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    doc.text(`Total Sales: ${summary.transactionCount}`, 14, 60);
-    doc.text(`Total Revenue: N${summary.totalRevenue.toLocaleString()}`, 14, 68);
+    doc.text(`Giving records: ${summary.transactionCount}`, 14, 60);
+    doc.text(`Total offerings: N${summary.totalRevenue.toLocaleString()}`, 14, 68);
     doc.text(`Verified: ${verifiedCount}`, 14, 76);
     doc.text(`Pending: ${pendingCount}`, 14, 84);
 
     // Table
     autoTable(doc, {
       startY: 95,
-      head: [['Item', 'Amount (N)', 'Payment', 'Status', 'Date']],
+      head: [['Offering', 'Amount (N)', 'Payment', 'Status', 'Date']],
       body: sales.map((s) => [
-        s.itemName || 'General Sale',
+        s.itemName || 'General offering',
         s.total?.toLocaleString(),
         s.paymentMethod?.toUpperCase(),
         s.verified ? 'Verified' : 'Pending',
@@ -99,13 +99,13 @@ const SalesHistory = () => {
       styles: { fontSize: 9 },
     });
 
-    doc.save(`flowora-sales-${new Date().toISOString().slice(0, 10)}.pdf`);
+    doc.save(`floworax-offerings-${new Date().toISOString().slice(0, 10)}.pdf`);
   };
 
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-black text-[#0F172A]">Sales History</h2>
+        <h2 className="text-2xl font-black text-[#0F172A]">Offerings</h2>
         <button
           onClick={handleDownloadPDF}
           className="flex items-center gap-2 bg-[#2F5FB3] text-white px-4 py-2.5 rounded-xl font-black text-sm active:scale-95 transition-all"
@@ -143,25 +143,25 @@ const SalesHistory = () => {
 
       <div className="grid grid-cols-3 gap-3">
         <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-sm">
-          <p className="text-[10px] font-black text-slate-400 uppercase">Total</p>
+          <p className="text-[10px] font-black text-slate-400 uppercase">Records</p>
           <p className="text-xl font-black text-[#0F172A]">{summary.transactionCount}</p>
         </div>
         <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-sm">
-          <p className="text-[10px] font-black text-slate-400 uppercase">Revenue</p>
+          <p className="text-[10px] font-black text-slate-400 uppercase">Offerings</p>
           <p className="text-xl font-black text-[#0F172A]">₦{summary.totalRevenue.toLocaleString()}</p>
         </div>
         <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-sm">
-          <p className="text-[10px] font-black text-slate-400 uppercase">Profit</p>
+          <p className="text-[10px] font-black text-slate-400 uppercase">Net</p>
           <p className="text-xl font-black text-[#15803D]">₦{Math.round(summary.netProfit).toLocaleString()}</p>
         </div>
       </div>
 
       <div>
-        <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">All Transactions</p>
+        <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">All giving records</p>
         {sales.length === 0 ? (
           <div className="text-center py-20 opacity-30">
-            <ShoppingBag className="mx-auto mb-2" size={48} />
-            <p className="font-bold italic">No sales recorded yet.</p>
+            <HandCoins className="mx-auto mb-2" size={48} />
+            <p className="font-bold italic">No offerings recorded yet.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -171,7 +171,7 @@ const SalesHistory = () => {
                   <TrendingUp size={18} className="text-slate-400" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[#0F172A] font-bold text-sm truncate">{sale.itemName || 'General Sale'}</p>
+                  <p className="text-[#0F172A] font-bold text-sm truncate">{sale.itemName || 'General offering'}</p>
                   <p className="text-[#94A3B8] text-xs font-medium mt-0.5">
                     {sale.paymentMethod} · {sale.time} · {new Date(sale.createdAt).toLocaleDateString()}
                   </p>

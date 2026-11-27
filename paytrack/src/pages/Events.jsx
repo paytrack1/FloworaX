@@ -31,8 +31,6 @@ export default function Events() {
   const [editingEventId, setEditingEventId] = useState(null);
   const [confirmingDeleteId, setConfirmingDeleteId] = useState(null);
 
-  useEffect(() => { fetchEvents(); }, []);
-
   const fetchEvents = async () => {
     try {
       const res = await fetch(`${BACKEND_URL}/api/events`, { headers: authHeaders });
@@ -42,6 +40,11 @@ export default function Events() {
       console.error("Failed to fetch events:", err);
     }
   };
+
+  useEffect(() => { 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchEvents(); 
+  }, []);
 
   const handleCreateEvent = async () => {
     if (!form.title.trim() || !form.date || !form.time.trim()) {
@@ -158,8 +161,8 @@ export default function Events() {
     <div className="p-6 max-w-6xl mx-auto space-y-6 bg-slate-50 min-h-screen">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-extrabold text-[#0A1F44]">Events & Tickets</h1>
-          <p className="text-sm text-gray-500">Manage your conferences, ticketing, and real-time check-ins</p>
+          <h1 className="text-3xl font-extrabold text-[#0A1F44]">Church Events</h1>
+          <p className="text-sm text-gray-500">Plan services and programmes, then check members in</p>
         </div>
         <button
           onClick={() => { setFormError(""); setEditingEventId(null); setForm({ title: "", date: "", time: "", location: "", capacity: "", price: "" }); setShowCreateModal(true); }}
@@ -190,7 +193,7 @@ export default function Events() {
               <div className="mt-6 grid grid-cols-2 gap-4 border-t border-b border-gray-100 py-4">
                 <div>
                   <p className="text-xs text-gray-400 uppercase font-semibold flex items-center gap-1">
-                    <Ticket size={12} /> Tickets Issued
+                    <Ticket size={12} /> Registered
                   </p>
                   <p className="text-2xl font-bold text-[#0A1F44] mt-1">{event.ticketCount || 0} <span className="text-xs text-gray-400">/ {event.capacity || "∞"}</span></p>
                 </div>
@@ -208,10 +211,10 @@ export default function Events() {
                 onClick={() => { setScanningEventId(event._id); setScanResult(""); }}
                 className="flex-1 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2"
               >
-                <UserCheck size={16} /> Scan Tickets
+                <UserCheck size={16} /> Check in
               </button>
               <button className="flex-1 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2">
-                <Users size={16} /> Attendee List
+                <Users size={16} /> Guest list
               </button>
             </div>
             <div className="mt-3 flex gap-3">

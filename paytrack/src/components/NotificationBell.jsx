@@ -3,8 +3,8 @@ import { Bell, Calendar, Receipt, Ticket, CreditCard, Zap, Info, Check } from 'l
 import { useStore } from '../store/useStore';
 
 const ICONS = {
-  booking: Calendar,
-  invoice: Receipt,
+  member: Calendar,
+  offering: Receipt,
   event: Ticket,
   subscription: Zap,
   payment: CreditCard,
@@ -83,7 +83,7 @@ const NotificationBell = () => {
                 <Bell size={24} className="text-slate-300 mx-auto mb-2" />
                 <p className="text-slate-400 text-sm font-bold">No notifications yet</p>
                 <p className="text-slate-400 text-xs mt-1">
-                  You'll see booking, invoice, and payment updates here.
+                  You'll see member, offering, and event updates here.
                 </p>
               </div>
             ) : (

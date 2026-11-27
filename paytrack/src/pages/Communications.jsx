@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useStore } from '../store/useStore';
 import { apiFetch } from '../utils/apiFetch';
+import { fetchMembers } from '../api/customers';
 import FAlert from '../components/FAlert';
 import FSpinner from '../components/FSpinner';
 import {
@@ -8,7 +9,7 @@ import {
   Mail, Smartphone, CheckCircle2, XCircle, Clock, Coins, Link2, Copy, Check,
 } from 'lucide-react';
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://flowora-backend-only.pxxl.run';
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://flowora-backend-only.onrender.com';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const CHANNEL_META = {
@@ -28,8 +29,33 @@ const EMPTY_FORM = {
   timezone: 'Africa/Lagos',
   reminder: { leadMinutes: 60 },
   audience: { mode: 'all', newWithinDays: 30, tag: '', customerIds: [] },
-  channel: 'whatsapp',
+  // Email is the one channel that works out of the box; WhatsApp needs the
+  // church's Twilio number configured on the server.
+  channel: 'email',
   messageTemplate: 'Hello {{firstName}}, this is a reminder that {{serviceName}} is tomorrow at {{startTime}}. See you there!',
+};
+
+// What we actually send to the API. The reminder is stored as a lead time
+// relative to the service start, which is what the scheduler sends against.
+const buildAutomationPayload = (form) => {
+  const payload = {
+    name: form.name.trim(),
+    description: form.description.trim(),
+    trigger: form.trigger,
+    audience: { ...form.audience },
+    channel: form.channel,
+    messageTemplate: form.messageTemplate,
+  };
+
+  if (form.trigger === 'schedule') {
+    payload.dayOfWeek = form.dayOfWeek;
+    payload.startTime = form.startTime;
+    payload.endTime = form.endTime;
+    payload.timezone = form.timezone || 'Africa/Lagos';
+    payload.reminder = { leadMinutes: Number(form.reminder.leadMinutes) || 0 };
+  }
+
+  return payload;
 };
 
 const TABS = [
@@ -58,6 +84,7 @@ const Communications = () => {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [members, setMembers] = useState([]);
 
   const joinLink = user?.slug
     ? `${window.location.origin}/join/${user.slug}`
@@ -103,6 +130,16 @@ const Communications = () => {
     })();
   }, [loadAutomations, loadLogs]);
 
+  // Member list for the "Selected members" audience picker.
+  useEffect(() => {
+    if (!token) return undefined;
+    let cancelled = false;
+    fetchMembers(token)
+      .then((list) => { if (!cancelled) setMembers(list || []); })
+      .catch(() => { if (!cancelled) setMembers([]); });
+    return () => { cancelled = true; };
+  }, [token]);
+
   const openCreate = () => {
     setForm({ ...EMPTY_FORM, timezone: user?.timezone || 'Africa/Lagos' });
     setEditingId(null);
@@ -118,14 +155,14 @@ const Communications = () => {
       startTime: a.startTime || '09:00',
       endTime: a.endTime || '',
       timezone: a.timezone || user?.timezone || 'Africa/Lagos',
-      reminder: { leadMinutes: a.reminder?.leadMinutes ?? 60 },
+      reminder: { leadMinutes: reminderLeadMinutes(a.reminder) },
       audience: {
         mode: a.audience?.mode || 'all',
         newWithinDays: a.audience?.newWithinDays || 30,
         tag: a.audience?.tag || '',
-        customerIds: a.audience?.customerIds || [],
+        customerIds: (a.audience?.customerIds || []).map(String),
       },
-      channel: a.channel || 'whatsapp',
+      channel: a.channel || 'email',
       messageTemplate: a.messageTemplate || '',
     });
     setEditingId(a._id);
@@ -138,11 +175,7 @@ const Communications = () => {
     try {
       const url = editingId ? `${BACKEND_URL}/api/automations/${editingId}` : `${BACKEND_URL}/api/automations`;
       const method = editingId ? 'PATCH' : 'POST';
-      const body = { ...form };
-      if (body.trigger === 'new_member') {
-        delete body.dayOfWeek; delete body.startTime; delete body.endTime;
-        delete body.timezone; delete body.reminder;
-      }
+      const body = buildAutomationPayload(form);
       const res = await apiFetch(url, { method, headers: authHeaders, body: JSON.stringify(body) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to save automation');
@@ -208,7 +241,7 @@ const Communications = () => {
           <Link2 size={16} className="text-[#185FA5]" />
           <p className="font-black text-[#0F172A]">Your join link</p>
         </div>
-        <p className="text-sm text-slate-500 mb-3">Share this with customers or members so they can register themselves — no login needed on their end.</p>
+        <p className="text-sm text-slate-500 mb-3">Share this with your members so they can register themselves - no login needed on their end.</p>
         <div className="flex items-center gap-2">
           <input readOnly value={joinLink} className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono text-slate-600 bg-slate-50 truncate" />
           <button
@@ -272,6 +305,7 @@ const Communications = () => {
           setForm={setForm}
           editingId={editingId}
           saving={saving}
+          members={members}
           onCancel={() => setShowForm(false)}
           onSave={saveAutomation}
         />
@@ -316,7 +350,7 @@ const AutomationsTab = ({ automations, onCreate, onEdit, onToggle, onDelete }) =
                     <p className="text-xs text-slate-500 mt-0.5">
                       {a.trigger === 'new_member'
                         ? 'Fires once, when a new member registers'
-                        : `Every ${DAY_NAMES[a.dayOfWeek]} at ${a.startTime} (${a.timezone}) | reminder ${formatLeadTime(a.reminder?.leadMinutes)}`}
+                        : `Every ${DAY_NAMES[a.dayOfWeek]} at ${a.startTime} (${a.timezone}) · reminder ${formatLeadTime(reminderLeadMinutes(a.reminder))}`}
                     </p>
                     <p className="text-xs text-slate-400 mt-0.5">
                       Audience: {audienceLabel(a.audience)} | {meta.label}
@@ -358,12 +392,30 @@ function audienceLabel(audience) {
     case 'selected': return `${audience.customerIds?.length || 0} selected member(s)`;
     default: return 'All opted-in members';
   }
+}
 
-  function formatLeadTime(minutes = 60) {
-    if (minutes >= 1440 && minutes % 1440 === 0) return `${minutes / 1440}d before`;
-    if (minutes >= 60 && minutes % 60 === 0) return `${minutes / 60}h before`;
-    return `${minutes}m before`;
+function formatLeadTime(minutes = 60) {
+  if (minutes >= 1440 && minutes % 1440 === 0) {
+    const days = minutes / 1440;
+    return `${days} day${days === 1 ? '' : 's'} before`;
   }
+  if (minutes >= 60 && minutes % 60 === 0) {
+    const hours = minutes / 60;
+    return `${hours} hour${hours === 1 ? '' : 's'} before`;
+  }
+  return `${minutes} minute${minutes === 1 ? '' : 's'} before`;
+}
+
+// Older automations stored a fixed clock time `daysBefore` days early instead
+// of a lead time; show both shapes the same way.
+function reminderLeadMinutes(reminder) {
+  const lead = Number(reminder?.leadMinutes);
+  if (reminder?.leadMinutes !== null && reminder?.leadMinutes !== undefined && Number.isFinite(lead)) {
+    return lead;
+  }
+  const days = Number(reminder?.daysBefore);
+  if (Number.isFinite(days) && days >= 0) return days * 1440;
+  return 60;
 }
 
 // â”€â”€ Templates tab: quick reference + jump into an automation's message â”€â”€
@@ -459,9 +511,13 @@ const ChannelsTab = ({ user }) => (
         <p className="font-black text-[#0F172A]">Messaging credits</p>
       </div>
       <p className="text-sm text-slate-500">
-        {user?.messagingCredits === null || user?.messagingCredits === undefined
-          ? 'Unlimited / not yet metered on your plan.'
-          : `${user.messagingCredits} credit(s) remaining.`}
+        {user?.smsCredits === null || user?.smsCredits === undefined
+          ? 'SMS: unlimited / not yet metered.'
+          : `SMS: ${user.smsCredits} credit(s) left this month.`}
+        {' '}
+        {user?.whatsappCredits === null || user?.whatsappCredits === undefined
+          ? 'WhatsApp: unlimited / not yet metered.'
+          : `WhatsApp: ${user.whatsappCredits} credit(s) left this month.`}
       </p>
       <p className="text-xs text-slate-400 mt-2">Each successfully delivered message consumes 1 credit, deducted only after the provider confirms it was accepted.</p>
     </div>
@@ -489,10 +545,18 @@ const ChannelsTab = ({ user }) => (
 );
 
 // â”€â”€ Create/Edit automation modal â”€â”€
-const AutomationFormModal = ({ form, setForm, editingId, saving, onCancel, onSave }) => {
+const AutomationFormModal = ({ form, setForm, editingId, saving, members = [], onCancel, onSave }) => {
   const update = (patch) => setForm((f) => ({ ...f, ...patch }));
   const updateReminder = (patch) => setForm((f) => ({ ...f, reminder: { ...f.reminder, ...patch } }));
   const updateAudience = (patch) => setForm((f) => ({ ...f, audience: { ...f.audience, ...patch } }));
+
+  const toggleMember = (id) => setForm((f) => {
+    const current = f.audience.customerIds || [];
+    const customerIds = current.includes(id)
+      ? current.filter((x) => x !== id)
+      : [...current, id];
+    return { ...f, audience: { ...f.audience, customerIds } };
+  });
 
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-end lg:items-center justify-center p-0 lg:p-4">
@@ -560,11 +624,37 @@ const AutomationFormModal = ({ form, setForm, editingId, saving, onCancel, onSav
               <input value={form.audience.tag} onChange={(e) => updateAudience({ tag: e.target.value })} placeholder="youth" className={inputCls} />
             </Field>
           )}
+          {form.audience.mode === 'selected' && (
+            <Field label={`Selected members (${form.audience.customerIds?.length || 0})`}>
+              <div className="max-h-44 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-50">
+                {members.length === 0 ? (
+                  <p className="px-3 py-3 text-xs text-slate-400">No members yet — add members first.</p>
+                ) : members.map((m) => {
+                  const id = String(m._id);
+                  const checked = (form.audience.customerIds || []).includes(id);
+                  return (
+                    <label key={id} className={`flex items-center gap-2.5 px-3 py-2.5 cursor-pointer ${checked ? 'bg-[#EEF4FF]' : 'hover:bg-slate-50'}`}>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleMember(id)}
+                        className="h-4 w-4 rounded border-slate-300 text-[#185FA5] focus:ring-[#185FA5]"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-[#0F172A] truncate">{m.name}</span>
+                        {m.phone && <span className="block text-[11px] text-slate-400 truncate">{m.phone}</span>}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </Field>
+          )}
 
           <Field label="Channel">
             <select value={form.channel} onChange={(e) => update({ channel: e.target.value })} className={inputCls}>
               <option value="email">Email</option>
-              <option value="whatsapp">WhatsApp (mock)</option>
+              <option value="whatsapp">WhatsApp (needs Twilio set up)</option>
               <option value="sms" disabled>SMS (Coming soon)</option>
             </select>
           </Field>

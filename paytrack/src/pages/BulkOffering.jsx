@@ -61,7 +61,7 @@ const BulkOffering = ({ onBack }) => {
       }
       setSavedCount(validRows.length);
       setDone(true);
-    } catch (err) {
+    } catch {
       setError('Failed to save entries. Please try again.');
     } finally {
       setSaving(false);

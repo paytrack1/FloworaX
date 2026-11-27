@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Users } from 'lucide-react';
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://flowora-backend-only.onrender.com';
 
 // Public, no-auth "Join Church" / member registration page.
 // Matches src/routes/customers.js POST /api/customers/public/:ownerId.

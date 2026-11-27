@@ -2,24 +2,24 @@
 // MoreMenu.jsx so the two can never drift out of sync (a module id must
 // appear in exactly one of "core" or "more", never both, never neither).
 import {
-  Home, BarChart2, Calendar, Receipt, TrendingDown, Ticket, Users,
-  FileText, MessageSquare, Settings, Wallet,
+  Home, BarChart2, Calendar, TrendingDown, Users,
+  FileText, MessageSquare, Settings, ClipboardCheck,
 } from 'lucide-react';
 
-// Every navigable module, in priority order for picking the 4 "core" bottom-nav slots.
-// 'home' is first and is always enabled, guaranteeing it's always a core slot.
+// Every navigable church module, in priority order for picking the 4 "core"
+// bottom-nav slots. 'home' is first and is always enabled, guaranteeing it's
+// always a core slot. The remaining three slots are the jobs a church admin
+// does most often: record giving, look up a member, see what's coming up.
 export const NAV_ITEM_PRIORITY = [
-  { id: 'home',           labelKey: null,            label: 'Home',      icon: Home },
-  { id: 'sales',           labelKey: null,            label: 'Sales',     icon: BarChart2 },
-  { id: 'bookings',        labelKey: 'bookingPlural', label: 'Bookings',  icon: Calendar },
-  { id: 'invoices',        labelKey: null,            label: 'Invoices',  icon: Receipt },
-  { id: 'finance',         labelKey: null,            label: 'Finance',   icon: Wallet },
-  { id: 'reports',         labelKey: null,            label: 'Reports',   icon: FileText },
-  { id: 'events',          labelKey: null,            label: 'Events',    icon: Ticket },
-  { id: 'customers',       labelKey: 'customerPlural', label: 'Customers', icon: Users },
-  { id: 'expenses',        labelKey: null,            label: 'Expenses',  icon: TrendingDown },
-  { id: 'communications',  labelKey: null,            label: 'Communications', icon: MessageSquare },
-  { id: 'settings',        labelKey: null,            label: 'Settings',  icon: Settings },
+  { id: 'home',           labelKey: null,             label: 'Home',     icon: Home },
+  { id: 'sales',          labelKey: null,             label: 'Offerings', icon: BarChart2 },
+  { id: 'customers',      labelKey: 'customerPlural', label: 'Members',  icon: Users },
+  { id: 'attendance',     labelKey: null,             label: 'Attendance', icon: ClipboardCheck },
+  { id: 'events',         labelKey: null,             label: 'Events',   icon: Calendar },
+  { id: 'reports',        labelKey: null,             label: 'Reports',  icon: FileText },
+  { id: 'communications', labelKey: null,             label: 'Messages', icon: MessageSquare },
+  { id: 'expenses',       labelKey: null,             label: 'Expenses', icon: TrendingDown },
+  { id: 'settings',       labelKey: null,             label: 'Settings', icon: Settings },
 ];
 
 const CORE_SLOT_COUNT = 4;

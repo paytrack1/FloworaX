@@ -1,35 +1,37 @@
 import React from 'react';
-import { Home, BarChart2, FileText, Settings, TrendingDown, Calendar,Receipt, Users, Ticket, MessageSquare } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { getEnabledModules } from '../store/modules';
 import { getTerminology } from '../utils/terminology';
-const tabs = [
-  { id: 'home',      label: 'Home',      icon: Home },
-  { id: 'sales',     label: 'Sales',     icon: BarChart2 },
-  { id: 'expenses',  label: 'Expenses',  icon: TrendingDown },
-  { id: 'bookings',  label: 'Bookings',  icon: Calendar },
-  { id: 'invoices',  label: 'Invoices',  icon: Receipt },
-  { id: 'events',    label: 'Events',    icon: Ticket },
-  { id: 'customers', label: 'Customers', icon: Users, labelKey: 'customerPlural' },
-  { id: 'communications', label: 'Communications', icon: MessageSquare },
-  { id: 'settings',  label: 'Settings',  icon: Settings },
-];
+import { splitNavItems } from '../constants/navItems';
+
+// Mobile navigation shows the four most-used church jobs plus a "More" sheet
+// for everything else. This keeps the bar readable on a small phone instead
+// of scrolling sideways through every module.
 const BottomNav = () => {
   const { activeTab, setActiveTab, user } = useStore();
   const enabledModules = getEnabledModules(user);
-  const terms = getTerminology(user?.businessType);
-  const visibleTabs = tabs.filter(({ id }) => enabledModules.includes(id));
+  const terms = getTerminology();
+  const { core } = splitNavItems(enabledModules);
+
+  const coreIds = core.map((item) => item.id);
+  const items = [
+    ...core,
+    { id: 'more', label: 'More', icon: MoreHorizontal },
+  ];
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 max-w-full overflow-x-auto bg-white border-t border-[#E2E8F0] z-40">
-      <div className="flex min-w-max items-center justify-start gap-1 px-2 py-2 pb-6">
-        {visibleTabs.map(({ id, label, labelKey, icon: Icon }) => {
-          const isActive = activeTab === id;
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-[#E2E8F0] z-40">
+      <div className="flex items-center justify-around gap-1 px-2 py-2 pb-5">
+        {items.map(({ id, label, labelKey, icon: Icon }) => {
+          const isActive = id === 'more'
+            ? !coreIds.includes(activeTab) && activeTab !== 'home'
+            : activeTab === id;
           return (
             <button
               key={id}
               onClick={() => setActiveTab(id)}
-              className="flex flex-shrink-0 flex-col items-center gap-1 px-2.5 py-1"
+              className="flex flex-1 flex-col items-center gap-1 px-1 py-1"
             >
               <div className={`p-1.5 rounded-xl transition-all ${isActive ? "bg-[#EEF4FF]" : "bg-transparent"}`}>
                 <Icon

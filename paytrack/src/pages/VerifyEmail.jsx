@@ -15,14 +15,6 @@ const VerifyEmail = () => {
 
   const codeString = code.join('');
 
-  // Auto-verify once all 6 digits are in
-  useEffect(() => {
-    if (codeString.length === CODE_LENGTH && !loading) {
-      handleVerify(codeString);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [codeString]);
-
   const focusAt = (index) => {
     const clamped = Math.max(0, Math.min(CODE_LENGTH - 1, index));
     inputRefs.current[clamped]?.focus();
@@ -43,6 +35,15 @@ const VerifyEmail = () => {
       setLoading(false);
     }
   };
+
+  // Auto-verify once all 6 digits are in
+  useEffect(() => {
+    if (codeString.length === CODE_LENGTH && !loading) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      handleVerify(codeString);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [codeString]);
 
   const handleChange = (index, raw) => {
     setError('');
