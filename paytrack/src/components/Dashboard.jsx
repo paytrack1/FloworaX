@@ -176,7 +176,16 @@ const Dashboard = ({ onNewSale, onNewExpense, onOpenReports }) => {
           <div className="mt-5 pt-5 border-t border-slate-100">
             <p className="text-micro font-bold uppercase tracking-wide text-ink-muted mb-2">Plan usage</p>
             <div className="flex flex-wrap gap-2">
+              <Badge tone="neutral" dot>
+                Members: {dashboard?.subscription?.usage?.members ?? 0}
+                {dashboard?.subscription?.limits?.members ? ` / ${dashboard.subscription.limits.members}` : ''}
+              </Badge>
               <Badge tone="neutral" dot>Events: {dashboard?.subscription?.usage?.activeEvents ?? 0}</Badge>
+              {dashboard?.subscription?.trial?.active && (
+                <Badge tone="warning" dot>
+                  Trial: {dashboard.subscription.trial.daysLeft} day{dashboard.subscription.trial.daysLeft === 1 ? '' : 's'} left
+                </Badge>
+              )}
             </div>
           </div>
         </Card>

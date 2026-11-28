@@ -285,11 +285,11 @@ const Welcome = ({ onGetStarted, onSignIn }) => {
             </p>
             <ul className="space-y-3 mb-8 flex-1">
               {[
-                'Unlimited member records',
+                'Up to 300 member records',
                 'Unlimited offering entries',
                 'Attendance register and visitor counts',
                 'Events and registration links',
-                'SMS and WhatsApp messages',
+                'Automated reminders and message log',
                 'Giving and expense reports',
                 'CSV export at any time',
               ].map((f) => (
@@ -317,8 +317,9 @@ const Welcome = ({ onGetStarted, onSignIn }) => {
             <ul className="space-y-3 mb-8 flex-1">
               {[
                 'Everything in the smaller plan',
-                'Multiple service and branch records',
-                'Finance access controls for treasurer',
+                'Up to 800 member records',
+                'Larger monthly message allowance',
+                'Attendance trends across services',
                 'Priority support on WhatsApp',
                 'Annual billing: two months free',
               ].map((f) => (

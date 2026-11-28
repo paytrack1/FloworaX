@@ -346,14 +346,14 @@ export const useStore = create(
         }
       },
 
-      upgradePlan: async (planId) => {
+      upgradePlan: async (planId, billing = 'monthly') => {
         const { token } = get();
         if (!token) throw new Error('Authentication required');
         try {
           const res = await apiFetch(`${BACKEND_URL}/api/subscription/upgrade`, {
             method: 'POST',
             headers: authHeaders(token),
-            body: JSON.stringify({ planId }),
+            body: JSON.stringify({ planId, billing }),
           });
           const data = await res.json();
           if (!res.ok) {

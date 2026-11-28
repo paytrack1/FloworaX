@@ -125,7 +125,7 @@ const Settings = () => {
   };
 
   const openConfirmUpgrade = (plan) => {
-    if (plan.id === user?.plan) {
+    if (plan.id === currentPlanId) {
       setPlanMessage(`You are already on the ${plan.name} plan.`);
       return;
     }
@@ -138,7 +138,7 @@ const Settings = () => {
     setIsUpgrading(true);
     setPlanMessage('Upgrading plan...');
     try {
-      await upgradePlan(selectedPlan.id);
+      await upgradePlan(selectedPlan.id, selectedPlan.billing || 'monthly');
       setPlanMessage(`Upgraded to ${selectedPlan.name}`);
       setSelectedPlan(null);
       setShowPlans(false);
@@ -149,10 +149,8 @@ const Settings = () => {
     }
   };
 
-  // Plan pricing helpers. NOTE: the backend's plan catalog (src/middleware/plan.js)
-  // currently only defines a single `price` field per plan -- there is no `annualPrice`.
-  // The annual toggle below is wired but will always fall back to monthly pricing
-  // until/unless annual pricing is actually added to the backend plan data.
+  // The backend plan catalog (src/middleware/plan.js) supplies both `price`
+  // and `annualPrice` (ten months' worth, i.e. two months free).
   const getPrice = (plan) => (billing === 'annual' && plan.annualPrice ? plan.annualPrice : plan.price);
   const getLabel = (plan) => {
     if (plan.price === 0) return 'Free';
@@ -162,8 +160,25 @@ const Settings = () => {
   const getOriginal = (plan) =>
     billing === 'annual' && plan.annualPrice ? `₦${(plan.price * 12).toLocaleString()}` : null;
 
-  const planName = dashboard?.subscription?.plan?.name || (user?.plan === 'paid' ? 'Paid' : 'Free');
-  const isPaidUser = ['paid', 'pro', 'business'].includes(user?.plan);
+  // Backend feature keys are product-wide; show church vocabulary instead.
+  const FEATURE_LABELS = {
+    sales: 'Offerings & giving',
+    members: 'Member records',
+    attendance: 'Attendance register',
+    events: 'Events & registration',
+    expenses: 'Expense tracking',
+    reports: 'Giving & expense reports',
+    communications: 'Automated reminders',
+  };
+
+  // Old accounts may still carry pro/business/paid; map them to the current
+  // catalog so the right card shows as current.
+  const normalizePlanId = (id) => ({ paid: 'growth', pro: 'starter', business: 'growth' }[id] || id);
+  const currentPlanId = normalizePlanId(user?.plan);
+
+  const planName = dashboard?.subscription?.plan?.name || user?.planName || (user?.plan === 'free' ? 'Free' : 'Trial');
+  const isPaidUser = ['trial', 'starter', 'growth', 'paid', 'pro', 'business'].includes(user?.plan);
+  const trialDaysLeft = dashboard?.subscription?.trial?.daysLeft ?? user?.trialDaysLeft ?? 0;
 
   const settingsOptions = [
     { label: 'Church Profile',      sub: user?.businessName || 'My Church',   tone: 'brand',    icon: Store,       action: 'profile' },
@@ -234,7 +249,11 @@ const Settings = () => {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <p className="text-heading text-ink truncate">{user?.businessName || 'My Church'}</p>
-                <Badge tone={isPaidUser ? 'brand' : 'neutral'} dot>{planName} plan</Badge>
+                <Badge tone={isPaidUser ? 'brand' : 'neutral'} dot>
+                  {trialDaysLeft > 0
+                    ? `Trial · ${trialDaysLeft} day${trialDaysLeft === 1 ? '' : 's'} left`
+                    : `${planName} plan`}
+                </Badge>
               </div>
               <p className="text-caption text-ink-muted truncate">{user?.email || ''}</p>
             </div>
@@ -410,7 +429,7 @@ const Settings = () => {
               const price  = getPrice(plan);
               const label  = getLabel(plan);
               const struck = getOriginal(plan);
-              const isCurrent = plan.id === user?.plan;
+              const isCurrent = plan.id === currentPlanId;
               return (
                 <button key={plan.id} type="button" onClick={() => openConfirmUpgrade({ ...plan, selectedPrice: price, billing })}
                   className={`rounded-card border p-5 text-left transition-all relative hover:-translate-y-0.5 hover:shadow-md ${
@@ -473,7 +492,7 @@ const Settings = () => {
                   {(selectedPlan.features || []).map((feature) => (
                     <li key={feature} className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-brand-500 flex-shrink-0" aria-hidden />
-                      <span className="capitalize">{feature}</span>
+                      <span>{FEATURE_LABELS[feature] || feature}</span>
                     </li>
                   ))}
                 </ul>

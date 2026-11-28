@@ -35,8 +35,9 @@ export default function AdminDashboard() {
   );
 
   const planBadgeClass = (plan) => {
-    if (plan === 'business') return 'bg-purple-100 text-purple-700';
-    if (plan === 'pro') return 'bg-blue-100 text-blue-700';
+    if (plan === 'growth' || plan === 'business' || plan === 'paid') return 'bg-purple-100 text-purple-700';
+    if (plan === 'starter' || plan === 'pro') return 'bg-blue-100 text-blue-700';
+    if (plan === 'trial') return 'bg-amber-100 text-amber-700';
     return 'bg-slate-100 text-slate-600';
   };
 
