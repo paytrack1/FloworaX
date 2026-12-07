@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { UserPlus, Trash2, Copy, Check } from 'lucide-react';
+import { UserPlus, Trash2, Copy, Check, KeyRound } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { Button, Card, Input, Badge, SectionHeader } from './ui';
 import { ROLE_LABELS } from '../utils/permissions';
@@ -99,6 +99,36 @@ const TeamManager = () => {
     }
   };
 
+  const handleResetPassword = async (person) => {
+    const password = window.prompt(
+      `New temporary password for ${person.name || person.email} (at least 8 characters):`
+    );
+    if (password === null) return;
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.');
+      return;
+    }
+    setError('');
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/staff/${person._id}/password`, {
+        method: 'PATCH',
+        headers: authHeaders(token),
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not reset this password');
+      setCreated({
+        name: person.name,
+        email: person.email,
+        password,
+        role: person.role,
+      });
+      setCopied(false);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   const copyCredentials = async () => {
     if (!created) return;
     const text = `FloworaX team sign-in\nEmail: ${created.email}\nTemporary password: ${created.password}\nOpen ${window.location.origin} and choose "Pastor or staff? Sign in here".`;
@@ -130,7 +160,7 @@ const TeamManager = () => {
           </p>
           <p className="text-caption text-ink-muted mt-2">
             Share this privately. They sign in on the normal screen under
-            &ldquo;Pastor or staff? Sign in here&rdquo;. Ask them to change it later.
+            &ldquo;Pastor or staff? Sign in here&rdquo;. You can reset it here anytime.
           </p>
           <Button variant="secondary" size="sm" icon={copied ? Check : Copy} onClick={copyCredentials} className="mt-3">
             {copied ? 'Copied' : 'Copy details'}
@@ -204,6 +234,14 @@ const TeamManager = () => {
                   <Badge tone={person.role === 'pastor' ? 'brand' : 'neutral'}>
                     {ROLE_LABELS[person.role] || person.role}
                   </Badge>
+                  <button
+                    type="button"
+                    onClick={() => handleResetPassword(person)}
+                    className="p-2 rounded-lg text-ink-faint hover:text-brand-600 hover:bg-brand-50 transition-colors"
+                    aria-label={`Reset password for ${person.name || person.email}`}
+                  >
+                    <KeyRound size={16} />
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleRemove(person)}
