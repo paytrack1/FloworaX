@@ -2,6 +2,7 @@ import { apiFetch } from '../utils/apiFetch';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { trackEvent } from '../utils/analytics';
+import { can } from '../utils/permissions';
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://flowora-backend-only.onrender.com';
 
 const authHeaders = (token) => ({
@@ -69,6 +70,31 @@ export const useStore = create(
           await get().init();
           return data;
         } catch (err) { set({ authError: err.message }); throw err; }
+      },
+
+      // Pastor / staff sign-in. Staff accounts belong to a church but have
+      // their own password and a permission set; they never receive the
+      // owner's billing or profile.
+      staffLogin: async (email, password) => {
+        set({ authError: null, isAuthenticated: false, user: null, token: null, pendingEmail: null });
+        try {
+          const res = await apiFetch(`${BACKEND_URL}/api/staff/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            set({ authError: data.error || 'Login failed' });
+            throw new Error(data.error || 'Login failed');
+          }
+          set({ isAuthenticated: true, user: data.user, token: data.token, authError: null, pendingEmail: null });
+          await get().init();
+          return data;
+        } catch (err) {
+          set({ authError: err.message });
+          throw err;
+        }
       },
 
       verifyEmail: async (otp) => {
@@ -370,8 +396,9 @@ export const useStore = create(
       },
 
       init: async () => {
-        await get().fetchUser();
-        await get().fetchSales();
+        const user = await get().fetchUser();
+        // A pastor has no access to offerings, so there is nothing to fetch.
+        if (!user || can(user, 'sales:read')) await get().fetchSales();
         await get().fetchDashboard();
         await get().fetchNotifications();
       },

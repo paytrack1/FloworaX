@@ -1,12 +1,25 @@
 ﻿import React, { useState } from 'react';
 import { useStore } from '../store/useStore';
 import Dashboard from '../components/Dashboard';
+import MinistryDashboard from '../components/MinistryDashboard';
 import BulkOffering from './BulkOffering';
 import { HandCoins, ListPlus, ClipboardCheck } from 'lucide-react';
+import { isMinistryUser } from '../utils/permissions';
 
 const Home = () => {
   const [showBulk, setShowBulk] = useState(false);
-  const { setActiveTab, setSaleModal } = useStore();
+  const { setActiveTab, setSaleModal, user } = useStore();
+
+  // Pastors get a ministry home with no offering or expense figures.
+  if (isMinistryUser(user)) {
+    return (
+      <MinistryDashboard
+        onTakeAttendance={() => setActiveTab('attendance')}
+        onOpenMembers={() => setActiveTab('customers')}
+        onOpenEvents={() => setActiveTab('events')}
+      />
+    );
+  }
 
   if (showBulk) return <BulkOffering onBack={() => setShowBulk(false)} />;
 

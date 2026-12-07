@@ -17,6 +17,7 @@ import JoinChurch from './pages/JoinChurch';
 import Sidebar from './components/Sidebar';
 import BottomNav from './components/BottomNav';
 import { getEnabledModules } from './store/modules';
+import { can } from './utils/permissions';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import Cookies from './pages/Cookies';
@@ -108,11 +109,11 @@ const App = () => {
 
   // ── Page renderer ──
   const renderContent = () => {
-    if (isSaleModalOpen) return <NewSale onBack={() => setSaleModal(false)} />;
+    if (isSaleModalOpen && can(user, 'sales:write')) return <NewSale onBack={() => setSaleModal(false)} />;
     // Route guard: only church modules can be opened. Anything else (including
     // stale tabs from an old session) falls back to Home.
     const enabled = getEnabledModules(user);
-    const alwaysVisible = ['home', 'reports', 'more'];
+    const alwaysVisible = ['home', 'more'];
     if (activeTab !== 'home' && !alwaysVisible.includes(activeTab) && !enabled.includes(activeTab)) {
       return <Home />;
     }
@@ -166,7 +167,7 @@ const App = () => {
           <div className="flex items-center gap-2">
             <NotificationBell />
             <div
-              onClick={() => setActiveTab('settings')}
+              onClick={() => setActiveTab(user?.isStaff ? 'more' : 'settings')}
               className="w-9 h-9 rounded-xl bg-[#185FA5] flex items-center justify-center overflow-hidden cursor-pointer active:scale-95 transition-transform"
             >
               {user?.profileImage ? (
@@ -185,14 +186,16 @@ const App = () => {
           <div className="max-w-5xl mx-auto">{renderContent()}</div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setSaleModal(true)}
-          className="lg:hidden fixed right-5 bottom-24 z-30 inline-flex items-center gap-2 rounded-full bg-[#185FA5] px-4 py-3 text-sm font-black text-white shadow-lg shadow-blue-900/30 active:scale-95 transition-transform"
-        >
-          <Plus size={18} strokeWidth={3} />
-          Record offering
-        </button>
+        {can(user, 'sales:write') && (
+          <button
+            type="button"
+            onClick={() => setSaleModal(true)}
+            className="lg:hidden fixed right-5 bottom-24 z-30 inline-flex items-center gap-2 rounded-full bg-[#185FA5] px-4 py-3 text-sm font-black text-white shadow-lg shadow-blue-900/30 active:scale-95 transition-transform"
+          >
+            <Plus size={18} strokeWidth={3} />
+            Record offering
+          </button>
+        )}
 
       </main>
       <BottomNav />

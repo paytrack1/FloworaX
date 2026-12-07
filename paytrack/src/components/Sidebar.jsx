@@ -4,6 +4,7 @@ import { useStore } from '../store/useStore';
 import { getEnabledModules } from '../store/modules';
 import { getTerminology } from '../utils/terminology';
 import { NAV_ITEM_PRIORITY } from '../constants/navItems';
+import { can, ROLE_LABELS } from '../utils/permissions';
 
 const Sidebar = () => {
   const { activeTab, setActiveTab, setSaleModal, logout, user } = useStore();
@@ -24,12 +25,14 @@ const Sidebar = () => {
           </div>
         </div>
       </div>
-      <div className="px-4 mb-6">
-        <button onClick={() => setSaleModal(true)} className="w-full bg-[#2F5FB3] hover:bg-[#3668c7] text-white py-3.5 rounded-2xl font-black flex items-center justify-center gap-2 transition-all active:scale-95 shadow-lg shadow-blue-900/30">
-          <Plus size={18} strokeWidth={3} />
-          {terms.transactionAction}
-        </button>
-      </div>
+      {can(user, 'sales:write') && (
+        <div className="px-4 mb-6">
+          <button onClick={() => setSaleModal(true)} className="w-full bg-[#2F5FB3] hover:bg-[#3668c7] text-white py-3.5 rounded-2xl font-black flex items-center justify-center gap-2 transition-all active:scale-95 shadow-lg shadow-blue-900/30">
+            <Plus size={18} strokeWidth={3} />
+            {terms.transactionAction}
+          </button>
+        </div>
+      )}
       <div className="px-4 mb-4">
         <p className="text-slate-600 text-[10px] font-black uppercase tracking-widest">Church</p>
       </div>
@@ -59,8 +62,12 @@ const Sidebar = () => {
             <span className="text-white font-black text-sm">{user?.businessName?.charAt(0).toUpperCase() || "C"}</span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-white font-bold text-sm truncate leading-none mb-0.5">{user?.businessName || "My Church"}</p>
-            <p className="text-slate-500 text-[10px] font-bold truncate">{user?.email || ""}</p>
+            <p className="text-white font-bold text-sm truncate leading-none mb-0.5">
+              {user?.isStaff ? (user.name || user.email) : (user?.businessName || 'My Church')}
+            </p>
+            <p className="text-slate-500 text-[10px] font-bold truncate">
+              {user?.isStaff ? (ROLE_LABELS[user.role] || 'Team') : (user?.email || '')}
+            </p>
           </div>
           <button onClick={logout} className="p-1.5 text-slate-500 hover:text-red-400 transition-colors flex-shrink-0" aria-label="Sign out">
             <LogOut size={16} />

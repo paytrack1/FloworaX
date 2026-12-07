@@ -2,11 +2,12 @@
 import FAlert   from '../components/FAlert';
 import FSpinner from '../components/FSpinner';
 import ReferralCard from '../components/ReferralCard';
+import TeamManager from '../components/TeamManager';
 import { useStore } from '../store/useStore';
 import { getTerminology } from '../utils/terminology';
 import { CHURCH_MODULES } from '../store/modules';
 import { Button, Card, Input, Badge, SectionHeader } from '../components/ui';
-import { Camera, ChevronRight, Store, CreditCard, RefreshCw, Download, HelpCircle, Trash2, X, Link2 } from 'lucide-react';
+import { Camera, ChevronRight, Store, CreditCard, RefreshCw, Download, HelpCircle, Trash2, X, Link2, Users } from 'lucide-react';
 
 const Settings = () => {
   const { logout, user, setProfileImage, sales, dashboard, plans, planError, fetchPlans, upgradePlan, updateBusinessProfile, clearSales } = useStore();
@@ -14,6 +15,7 @@ const Settings = () => {
   const [syncMsg, setSyncMsg] = useState('');
   const [showSupport, setShowSupport] = useState(false);
   const [showPlans, setShowPlans] = useState(false);
+  const [showTeam, setShowTeam] = useState(false);
   const [billing, setBilling] = useState('monthly');
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
@@ -184,6 +186,7 @@ const Settings = () => {
     { label: 'Church Profile',      sub: user?.businessName || 'My Church',   tone: 'brand',    icon: Store,       action: 'profile' },
     { label: 'Member join link',    sub: 'Share so members can register',     tone: 'info',     icon: Link2,       action: 'join' },
     { label: 'Subscription',        sub: `${planName} plan`,                  tone: 'warning',  icon: CreditCard,  action: 'plans' },
+    { label: 'Team & pastors',      sub: 'Give a pastor access without money pages', tone: 'success', icon: Users, action: 'team' },
     { label: 'Sync Settings',       sub: 'Auto-sync every 30 seconds',        tone: 'success',  icon: RefreshCw,   action: 'sync' },
     { label: 'Export giving data',  sub: 'Download all giving records as CSV', tone: 'info',    icon: Download,    action: 'export' },
     { label: 'Help & Support',      sub: 'floworax2@gmail.com',               tone: 'neutral',  icon: HelpCircle,  action: 'support' },
@@ -210,6 +213,7 @@ const Settings = () => {
       setShowPlans(!showPlans);
       if (!plans?.length) fetchPlans?.();
     }
+    if (action === 'team') setShowTeam(!showTeam);
   };
 
   return (
@@ -285,6 +289,8 @@ const Settings = () => {
           </button>
         ))}
       </Card>
+
+      {showTeam && <TeamManager />}
 
       {/* SYNC / EXPORT MESSAGES */}
       {syncMsg && (

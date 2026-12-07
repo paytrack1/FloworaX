@@ -4,7 +4,7 @@ import { Button, Input } from '../components/ui';
 import { Mail, Store, Lock, ArrowLeft } from 'lucide-react';
 
 const Login = ({ mode: initialMode = 'login', referralCode = null }) => {
-  const { login, register, forgotPassword, authError, clearAuthError } = useStore();
+  const { login, register, staffLogin, forgotPassword, authError, clearAuthError } = useStore();
   const [mode, setMode] = useState(initialMode === 'register' ? 'register' : 'login');
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ email: '', businessName: '', password: '' });
@@ -36,6 +36,8 @@ const Login = ({ mode: initialMode = 'login', referralCode = null }) => {
     try {
       if (mode === 'register') {
         await register(form.email, form.businessName, form.password, referralCode);
+      } else if (mode === 'staff') {
+        await staffLogin(form.email, form.password);
       } else {
         await login(form.email, form.password);
       }
@@ -55,6 +57,7 @@ const Login = ({ mode: initialMode = 'login', referralCode = null }) => {
   const titles = {
     login: { eyebrow: 'Welcome back', heading: 'Sign in to FloworaX' },
     register: { eyebrow: 'Church signup', heading: 'Create your church account' },
+    staff: { eyebrow: 'Team access', heading: 'Pastor or staff sign in' },
     forgot: { eyebrow: 'Password help', heading: 'Reset your password' },
   };
   const t = titles[mode] || titles.login;
@@ -119,24 +122,33 @@ const Login = ({ mode: initialMode = 'login', referralCode = null }) => {
           ) : (
             <>
               {/* Mode switch */}
-              <div className="flex bg-surface-sunken rounded-field p-1">
-                <button
-                  type="button"
-                  onClick={() => { if (mode !== 'login') switchMode(); }}
-                  className={`flex-1 h-9 rounded-[0.5rem] text-caption font-bold transition-all
-                    ${mode === 'login' ? 'bg-surface shadow-sm text-brand-600' : 'text-ink-muted hover:text-ink-secondary'}`}
-                >
-                  Sign in
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { if (mode !== 'register') switchMode(); }}
-                  className={`flex-1 h-9 rounded-[0.5rem] text-caption font-bold transition-all
-                    ${mode === 'register' ? 'bg-surface shadow-sm text-brand-600' : 'text-ink-muted hover:text-ink-secondary'}`}
-                >
-                  Create account
-                </button>
-              </div>
+              {mode === 'staff' ? (
+                <div className="px-4 py-3 rounded-field bg-brand-50 border border-brand-100">
+                  <p className="text-caption text-ink-secondary">
+                    Use the email and temporary password the church owner gave you.
+                    You will not see offerings, expenses or billing.
+                  </p>
+                </div>
+              ) : (
+                <div className="flex bg-surface-sunken rounded-field p-1">
+                  <button
+                    type="button"
+                    onClick={() => { if (mode !== 'login') switchMode(); }}
+                    className={`flex-1 h-9 rounded-[0.5rem] text-caption font-bold transition-all
+                      ${mode === 'login' ? 'bg-surface shadow-sm text-brand-600' : 'text-ink-muted hover:text-ink-secondary'}`}
+                  >
+                    Sign in
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { if (mode !== 'register') switchMode(); }}
+                    className={`flex-1 h-9 rounded-[0.5rem] text-caption font-bold transition-all
+                      ${mode === 'register' ? 'bg-surface shadow-sm text-brand-600' : 'text-ink-muted hover:text-ink-secondary'}`}
+                  >
+                    Create account
+                  </button>
+                </div>
+              )}
 
               <Input
                 label="Email address"
@@ -181,16 +193,35 @@ const Login = ({ mode: initialMode = 'login', referralCode = null }) => {
               )}
 
               <Button type="submit" size="lg" loading={loading} disabled={!form.email || !form.password || (mode === 'register' && !form.businessName)}>
-                {mode === 'login' ? 'Sign in' : 'Create account'}
+                {mode === 'register' ? 'Create account' : 'Sign in'}
               </Button>
 
               {mode === 'login' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => { clearAuthError(); setResetSent(false); setMode('forgot'); }}
+                    className="text-caption font-bold text-brand-600 hover:text-brand-700 transition-colors"
+                  >
+                    Forgot password?
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { clearAuthError(); setForm({ email: '', businessName: '', password: '' }); setMode('staff'); }}
+                    className="text-caption font-bold text-ink-muted hover:text-ink transition-colors"
+                  >
+                    Pastor or staff? Sign in here
+                  </button>
+                </>
+              )}
+
+              {mode === 'staff' && (
                 <button
                   type="button"
-                  onClick={() => { clearAuthError(); setResetSent(false); setMode('forgot'); }}
-                  className="text-caption font-bold text-brand-600 hover:text-brand-700 transition-colors"
+                  onClick={() => { clearAuthError(); setForm({ email: '', businessName: '', password: '' }); setMode('login'); }}
+                  className="inline-flex items-center justify-center gap-1.5 text-caption font-bold text-ink-muted hover:text-ink transition-colors"
                 >
-                  Forgot password?
+                  <ArrowLeft size={14} strokeWidth={2.5} /> Church owner? Sign in here
                 </button>
               )}
             </>
