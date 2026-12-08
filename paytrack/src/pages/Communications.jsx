@@ -258,14 +258,20 @@ const Communications = () => {
         <div className="mb-4 bg-white rounded-2xl border border-[#185FA5]/20 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <p className="font-black text-[#0F172A]">Automated reminders are paused</p>
-            <p className="text-sm text-slate-500 mt-1">Your trial has ended. Upgrade to keep sending reminders and manage your team.</p>
+            <p className="text-sm text-slate-500 mt-1">
+              {user?.isStaff
+                ? 'Your church owner needs to renew the plan before reminders can be sent again.'
+                : 'Your trial has ended. Upgrade to keep sending reminders and manage your team.'}
+            </p>
           </div>
-          <button
-            onClick={() => setActiveTab('settings')}
-            className="bg-[#185FA5] text-white px-4 py-2.5 rounded-xl text-sm font-black active:scale-95 transition-transform flex-shrink-0"
-          >
-            View plans
-          </button>
+          {!user?.isStaff && (
+            <button
+              onClick={() => setActiveTab('settings')}
+              className="bg-[#185FA5] text-white px-4 py-2.5 rounded-xl text-sm font-black active:scale-95 transition-transform flex-shrink-0"
+            >
+              View plans
+            </button>
+          )}
         </div>
       )}
 
